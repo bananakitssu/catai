@@ -814,11 +814,15 @@ def generate_stream(
         _touch_model_locked()
 
     try:
+        # Progress is emitted only for completed inference work. These are
+        # milestones, not a timer-based estimate of how long a stage may take.
+        yield {"event": "progress", "progress": 0}
         metadata = loaded["metadata"]
         model_meta = metadata["model"]
         context_length = int(model_meta["max_seq_len"])
         tokenize_started = time.perf_counter()
         encode, decode, eos = _tokenizer_from_metadata(metadata)
+        yield {"event": "progress", "progress": 15}
         clean_messages = _ensure_default_system_message(clean_messages)
         clean_messages, logical_context = prepare_context(
             clean_messages,
@@ -827,6 +831,7 @@ def generate_stream(
             _serialize_messages,
             context_length,
         )
+        yield {"event": "progress", "progress": 35}
 
         # Measure each role independently using the same tokenizer and
         # serialization as the actual model input. Role counts include their
@@ -857,6 +862,7 @@ def generate_stream(
 
         after_user_segments = _context_role_token_segments(clean_messages, encode)
         after_user_counts = _trim_context_role_segments(after_user_segments, context_length)
+        yield {"event": "progress", "progress": 65}
         context_usage = {
             "limit": context_length,
             "beforeUser": before_user_counts,
@@ -891,6 +897,9 @@ def generate_stream(
                 forward_elapsed = time.perf_counter() - forward_started
                 if token_index == 0:
                     prefill_ms = forward_elapsed * 1000.0
+                    # The complete prompt has now passed through the model's
+                    # initial forward pass and its KV cache is ready to decode.
+                    yield {"event": "progress", "progress": 100}
                 else:
                     decode_compute_seconds += forward_elapsed
             sample_started = time.perf_counter()

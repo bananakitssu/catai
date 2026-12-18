@@ -202,6 +202,11 @@ def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     ))
 
     assert [event["status"] for event in events if event["event"] == "status"] == ["loading_model", "connecting"]
+    progress = [event["progress"] for event in events if event["event"] == "progress"]
+    assert progress == [0, 15, 35, 65, 100]
+    assert next(i for i, event in enumerate(events) if event.get("progress") == 100) < next(
+        i for i, event in enumerate(events) if event["event"] == "delta"
+    )
     assert [event["text"] for event in events if event["event"] == "delta"] == ["h", "i"]
     assert events[-1]["event"] == "done"
     assert events[-1]["text"] == "hi"
