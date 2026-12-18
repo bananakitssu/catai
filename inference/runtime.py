@@ -26,7 +26,7 @@ import boto3
 import numpy as np
 from botocore.config import Config
 
-from context_engine import prepare_context
+from context_engine import _message_token_count, prepare_context
 
 MODEL_FILE = Path(tempfile.gettempdir()) / "catai-sft.npz"
 IDLE_SECONDS = max(15, int(os.environ.get("CATAI_MODEL_IDLE_SECONDS", "60")))
@@ -952,6 +952,25 @@ def generate_stream(
             else:
                 yield {"event": "delta", "text": final_delta}
                 flush_count += 1
+        # The initial logical-context measurement includes the user turn but
+        # not the assistant reply. Add the completed reply using the same
+        # message serialization/tokenizer rules so the UI reports the full turn.
+        assistant_message = {"role": "assistant", "content": decode(generated)}
+        assistant_logical_tokens = _message_token_count(assistant_message, encode)
+        logical_tokens_after_assistant = (
+            logical_context["logicalTokens"] + assistant_logical_tokens
+        )
+        logical_context = {
+            **logical_context,
+            "logicalTokens": min(
+                logical_context["logicalLimit"], logical_tokens_after_assistant
+            ),
+            "logicalTruncated": (
+                logical_context["logicalTruncated"]
+                or logical_tokens_after_assistant > logical_context["logicalLimit"]
+            ),
+        }
+
         decode_ms = decode_compute_seconds * 1000.0
         generation_ms = (time.perf_counter() - total_started) * 1000.0
         with _LOCK:
