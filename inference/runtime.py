@@ -921,19 +921,23 @@ def generate_stream(
                     worker = threading.Thread(target=run_prefill, daemon=True)
                     worker.start()
                     prefill_progress = 60
-                    while True:
-                        update = updates.get()
-                        if update[0] == "progress":
-                            completed, total = update[1], update[2]
-                            progress = 60 + int(40 * completed / max(1, total))
-                            prefill_progress = max(prefill_progress, min(100, progress))
-                            yield {"event": "progress", "progress": prefill_progress}
-                        elif update[0] == "error":
-                            raise update[1]
-                        else:
-                            logits, cache = update[1]
-                            break
-                    worker.join()
+                    try:
+                        while True:
+                            update = updates.get()
+                            if update[0] == "progress":
+                                completed, total = update[1], update[2]
+                                progress = 60 + int(40 * completed / max(1, total))
+                                prefill_progress = max(prefill_progress, min(100, progress))
+                                yield {"event": "progress", "progress": prefill_progress}
+                            elif update[0] == "error":
+                                raise update[1]
+                            else:
+                                logits, cache = update[1]
+                                break
+                    finally:
+                        # Keep the model marked in-use until background prefill
+                        # stops, even if the client disconnects mid-progress.
+                        worker.join()
                 else:
                     logits, cache = _forward_cached(loaded["weights"], model_meta, context)
                 forward_elapsed = time.perf_counter() - forward_started
