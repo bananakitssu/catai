@@ -763,9 +763,17 @@ def generate_stream(
             before_user_messages = clean_messages[:-1]
         else:
             before_user_messages = clean_messages
-        _, before_user_tokens = _fit_messages_to_context(
-            before_user_messages, encode, context_length
-        )
+        if len(before_user_messages) == 1:
+            # A system prompt can itself exceed a tiny model window. There is
+            # no prior user turn to fit in that case, so report saturated usage.
+            before_user_count = min(
+                context_length, len(encode(_serialize_messages(before_user_messages)))
+            )
+        else:
+            _, before_user_tokens = _fit_messages_to_context(
+                before_user_messages, encode, context_length
+            )
+            before_user_count = len(before_user_tokens)
 
         clean_messages, input_tokens = _fit_messages_to_context(
             clean_messages, encode, context_length
@@ -774,7 +782,6 @@ def generate_stream(
         if not input_tokens:
             raise ValueError("The prompt produced no model tokens")
 
-        before_user_count = len(before_user_tokens)
         after_user_count = len(input_tokens)
         context_usage = {
             "limit": context_length,
