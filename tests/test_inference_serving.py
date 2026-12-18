@@ -506,3 +506,13 @@ def test_runtime_sampler_blocks_repeated_ngrams_when_enabled() -> None:
     )
 
     assert selected != 1
+
+def test_inference_allows_200k_generation_limit_and_rejects_values_above_it() -> None:
+    assert inference_runtime.MAX_NEW_TOKENS == 200_000
+
+    with pytest.raises(ValueError, match="between 1 and 200000"):
+        next(inference_runtime.generate_stream(
+            [{"role": "user", "content": "Generate a long response."}],
+            max_new_tokens=200_001,
+        ))
+
