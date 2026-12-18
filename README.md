@@ -69,7 +69,7 @@ python data/download_oasst2.py --output data/oasst2_chat.jsonl --keep-source
 python data/merge_chat_datasets.py --max-examples 4500 --seed 42
 ```
 
-The default training context is 1024 tokens; the Actions workflow also offers 512 for faster/lower-memory experiments. Checkpoints record their own context length, and the inference runtime uses that saved value, so a 1024-token checkpoint can use the expanded window at inference time.
+The default training context is 1024 tokens; the Actions workflow also offers 512 for faster/lower-memory experiments. Checkpoints record their own active context length, and inference respects that saved value. The inference service additionally supports up to 200,000 tokens of logical conversation history through 1,024-token chunking and relevance retrieval; this does not expand the checkpoint's actual attention window.
 
 The merged SFT file defaults to `data/oasst_chat.jsonl`. The example cap is combined across both sources and is split approximately 50/50, with unused quota filled from whichever source has more examples. Selection and output ordering are deterministic for a fixed seed. Exact duplicate conversations are removed, and each record keeps a `dataset_source` field for auditability. The source archives and generated JSONL files are ignored by Git.
 
