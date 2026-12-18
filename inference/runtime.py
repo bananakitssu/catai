@@ -756,12 +756,36 @@ def generate_stream(
         tokenize_started = time.perf_counter()
         encode, decode, eos = _tokenizer_from_metadata(metadata)
         clean_messages = _ensure_default_system_message(clean_messages)
+
+        # Measure the context immediately before the newest user message using
+        # the same tokenizer and fitting rules as the actual model prompt.
+        if clean_messages[-1]["role"] == "user":
+            before_user_messages = clean_messages[:-1]
+        else:
+            before_user_messages = clean_messages
+        _, before_user_tokens = _fit_messages_to_context(
+            before_user_messages, encode, context_length
+        )
+
         clean_messages, input_tokens = _fit_messages_to_context(
             clean_messages, encode, context_length
         )
         tokenize_ms = (time.perf_counter() - tokenize_started) * 1000.0
         if not input_tokens:
             raise ValueError("The prompt produced no model tokens")
+
+        before_user_count = len(before_user_tokens)
+        after_user_count = len(input_tokens)
+        context_usage = {
+            "limit": context_length,
+            "beforeUserTokens": before_user_count,
+            "afterUserTokens": after_user_count,
+            "userDeltaTokens": after_user_count - before_user_count,
+            "beforeAssistantTokens": after_user_count,
+            "afterAssistantTokens": None,
+            "assistantDeltaTokens": None,
+        }
+        yield {"event": "context", "contextUsage": context_usage}
 
         yield {"event": "status", "status": "connecting"}
         rng = np.random.default_rng()
@@ -859,6 +883,13 @@ def generate_stream(
             "tokens_in": len(input_tokens),
             "tokens_out": len(generated),
             "context_limit": context_length,
+            "contextUsage": {
+                **context_usage,
+                "afterAssistantTokens": min(context_length, len(input_tokens) + len(generated)),
+                "assistantDeltaTokens": (
+                    min(context_length, len(input_tokens) + len(generated)) - len(input_tokens)
+                ),
+            },
             "metrics": {
                 "model_load_ms": round(model_load_ms, 2),
                 "tokenize_ms": round(tokenize_ms, 2),
