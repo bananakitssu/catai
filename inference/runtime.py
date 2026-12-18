@@ -30,7 +30,7 @@ from context_engine import prepare_context
 
 MODEL_FILE = Path(tempfile.gettempdir()) / "catai-sft.npz"
 IDLE_SECONDS = max(15, int(os.environ.get("CATAI_MODEL_IDLE_SECONDS", "60")))
-MAX_PROMPT_MESSAGES = 2_048
+MAX_PROMPT_MESSAGES = 10_000
 MAX_MESSAGE_CHARS = 1_000_000
 DEFAULT_MAX_NEW_TOKENS = 160
 # This is an API validation ceiling, not a promise that one serverless request can
