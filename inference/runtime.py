@@ -30,7 +30,9 @@ MODEL_FILE = Path(tempfile.gettempdir()) / "catai-sft.npz"
 IDLE_SECONDS = max(15, int(os.environ.get("CATAI_MODEL_IDLE_SECONDS", "60")))
 MAX_PROMPT_MESSAGES = 40
 DEFAULT_MAX_NEW_TOKENS = 160
-MAX_NEW_TOKENS = 256
+# This is an API validation ceiling, not a promise that one serverless request can
+# finish 200k tokens before its platform execution deadline.
+MAX_NEW_TOKENS = 200_000
 DEFAULT_SYSTEM_PROMPT = (
     "You are CatAI, a friendly cat-themed conversational AI. "
     "Be helpful, honest, and concise. Use :3 occasionally, not in every response.\n"
