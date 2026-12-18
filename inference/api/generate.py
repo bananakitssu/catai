@@ -76,6 +76,8 @@ class handler(BaseHTTPRequestHandler):
                     max_new_tokens=body.get("max_new_tokens", 160),
                     temperature=body.get("temperature", 0.8),
                     top_k=body.get("top_k", 40),
+                    repetition_penalty=body.get("repetition_penalty", 1.05),
+                    no_repeat_ngram_size=body.get("no_repeat_ngram_size", 0),
                     chunk_tokens=4,
                 ):
                     payload = json.dumps(event, separators=(",", ":"), ensure_ascii=True)
@@ -103,6 +105,8 @@ class handler(BaseHTTPRequestHandler):
                 max_new_tokens=body.get("max_new_tokens", 160),
                 temperature=body.get("temperature", 0.8),
                 top_k=body.get("top_k", 40),
+                repetition_penalty=body.get("repetition_penalty", 1.05),
+                no_repeat_ngram_size=body.get("no_repeat_ngram_size", 0),
             )
         except (TypeError, ValueError) as exc:
             self._json({"error": str(exc)}, 400)
