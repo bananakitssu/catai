@@ -920,12 +920,14 @@ def generate_stream(
 
                     worker = threading.Thread(target=run_prefill, daemon=True)
                     worker.start()
+                    prefill_progress = 60
                     while True:
                         update = updates.get()
                         if update[0] == "progress":
                             completed, total = update[1], update[2]
                             progress = 60 + int(40 * completed / max(1, total))
-                            yield {"event": "progress", "progress": min(100, progress)}
+                            prefill_progress = max(prefill_progress, min(100, progress))
+                            yield {"event": "progress", "progress": prefill_progress}
                         elif update[0] == "error":
                             raise update[1]
                         else:
@@ -939,7 +941,8 @@ def generate_stream(
                     prefill_ms = forward_elapsed * 1000.0
                     # The complete prompt has now passed through the model's
                     # initial forward pass and its KV cache is ready.
-                    yield {"event": "progress", "progress": 100}
+                    if token_index != 0 or prefill_progress < 100:
+                        yield {"event": "progress", "progress": 100}
                 else:
                     decode_compute_seconds += forward_elapsed
             sample_started = time.perf_counter()
