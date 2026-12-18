@@ -86,3 +86,25 @@ def test_storage_chunks_default_to_1024_tokens() -> None:
     )
 
     assert [len(chunk["token_ids"]) for chunk in chunks] == [1024, 1024, 452]
+
+
+def test_chunked_context_caps_an_oversized_latest_message() -> None:
+    tokenizer = CharTokenizer.default()
+    messages = [
+        {"role": "system", "content": "S"},
+        {"role": "user", "content": "Q" * 210_000},
+    ]
+
+    selected, stats = context_engine.prepare_context(
+        messages,
+        tokenizer.encode,
+        tokenizer.decode,
+        _serialize,
+        active_context_limit=1024,
+    )
+
+    assert selected[0] == messages[0]
+    assert selected[-1]["content"]
+    assert len(selected[-1]["content"]) < len(messages[-1]["content"])
+    assert stats["logicalTokens"] <= 200_000
+    assert stats["logicalTruncated"] is True
