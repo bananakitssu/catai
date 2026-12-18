@@ -51,9 +51,24 @@ def _cap_history(
     system, latest = messages[0], messages[-1]
     system_count = _message_token_count(system, encode)
     latest_count = _message_token_count(latest, encode)
-    remaining = max(0, logical_limit - system_count - latest_count)
+    if system_count + latest_count > logical_limit:
+        # Preserve the system message and the tail of the newest message when
+        # the newest turn alone would exceed the complete logical budget.
+        overhead = _message_token_count({**latest, "content": ""}, encode)
+        available = max(0, logical_limit - system_count - overhead)
+        latest_ids = encode(latest["content"])
+        latest = {
+            **latest,
+            "content": decode(latest_ids[-available:]) if available else "",
+        }
+        return [system, latest], min(
+            logical_limit,
+            _message_token_count(system, encode) + _message_token_count(latest, encode),
+        ), True
+
+    remaining = logical_limit - system_count - latest_count
     kept_reversed: list[dict[str, str]] = []
-    truncated = system_count + latest_count > logical_limit
+    truncated = False
 
     for message in reversed(messages[1:-1]):
         message_count = _message_token_count(message, encode)
