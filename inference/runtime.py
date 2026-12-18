@@ -117,7 +117,37 @@ def _fit_messages_to_context(
     selected: list[dict[str, str]] = []
     base_tokens = encode(_serialize_messages([system]))
     if len(base_tokens) >= context_length:
-        return [system], base_tokens[-context_length:]
+        # The system prompt cannot consume the entire window: the model still
+        # needs the newest message and the assistant generation prefix.
+        if not history:
+            raise ValueError(
+                "The system prompt fills the model context; no room remains for a reply"
+            )
+        latest = history[-1]
+        low, high = 0, len(latest["content"])
+        best: list[int] = []
+        best_length = 0
+        while low <= high:
+            middle = (low + high) // 2
+            shortened = {
+                **latest,
+                "content": latest["content"][-middle:] if middle else "",
+            }
+            trial = encode(_serialize_messages([shortened]))
+            if len(trial) <= context_length:
+                best = trial
+                best_length = middle
+                low = middle + 1
+            else:
+                high = middle - 1
+        if not best:
+            raise ValueError(
+                "The model context is too small for a message and assistant prefix"
+            )
+        return [{
+            **latest,
+            "content": latest["content"][-best_length:] if best_length else "",
+        }], best
 
     for message in reversed(history):
         candidate = [system, message, *reversed(selected)]
@@ -617,16 +647,50 @@ def _forward_cached(
     return x[-1] @ weights["lm_head.weight"].T, cache
 
 
-def _sample(logits: np.ndarray, temperature: float, top_k: int, rng: np.random.Generator) -> int:
+def _sample(
+    logits: np.ndarray,
+    temperature: float,
+    top_k: int,
+    rng: np.random.Generator,
+    *,
+    generated_tokens: list[int] | None = None,
+    repetition_penalty: float = 1.0,
+    no_repeat_ngram_size: int = 0,
+) -> int:
+    # Apply repetition controls to generated output only. Penalizing the prompt
+    # would suppress common characters and words already present in system text.
+    adjusted_logits = logits.astype(np.float64, copy=True)
+    generated = generated_tokens or []
+    if repetition_penalty > 1.0 and generated:
+        seen = np.unique(generated)
+        seen_logits = adjusted_logits[seen]
+        adjusted_logits[seen] = np.where(
+            seen_logits < 0,
+            seen_logits * repetition_penalty,
+            seen_logits / repetition_penalty,
+        )
+
+    if no_repeat_ngram_size > 1 and len(generated) >= no_repeat_ngram_size - 1:
+        prefix = tuple(generated[-(no_repeat_ngram_size - 1):])
+        banned = {
+            generated[index + no_repeat_ngram_size - 1]
+            for index in range(len(generated) - no_repeat_ngram_size + 1)
+            if tuple(generated[index:index + no_repeat_ngram_size - 1]) == prefix
+        }
+        # Keep a valid sampling distribution even for tiny vocabularies where
+        # every token would otherwise be blocked.
+        if len(banned) < adjusted_logits.size:
+            adjusted_logits[list(banned)] = -np.inf
+
     # Restrict softmax and sampling to the retained candidates. This avoids
     # allocating a vocabulary-sized probability vector for every generated token.
-    candidate_count = min(max(1, int(top_k)), int(logits.size))
-    if candidate_count < logits.size:
-        candidate_ids = np.argpartition(logits, -candidate_count)[-candidate_count:]
-        candidate_logits = logits[candidate_ids].astype(np.float64, copy=False) / temperature
+    candidate_count = min(max(1, int(top_k)), int(adjusted_logits.size))
+    if candidate_count < adjusted_logits.size:
+        candidate_ids = np.argpartition(adjusted_logits, -candidate_count)[-candidate_count:]
+        candidate_logits = adjusted_logits[candidate_ids] / temperature
     else:
-        candidate_ids = np.arange(logits.size)
-        candidate_logits = logits.astype(np.float64, copy=False) / temperature
+        candidate_ids = np.arange(adjusted_logits.size)
+        candidate_logits = adjusted_logits / temperature
     candidate_logits = candidate_logits - np.max(candidate_logits)
     probabilities = np.exp(candidate_logits)
     probabilities /= probabilities.sum()
@@ -639,6 +703,8 @@ def generate_stream(
     max_new_tokens: int = DEFAULT_MAX_NEW_TOKENS,
     temperature: float = 0.8,
     top_k: int = 40,
+    repetition_penalty: float = 1.05,
+    no_repeat_ngram_size: int = 0,
     chunk_tokens: int = 4,
 ) -> Iterator[dict[str, Any]]:
     """Yield incremental text and timing metadata without serializing generations."""
@@ -659,6 +725,10 @@ def generate_stream(
         raise ValueError("temperature must be between 0.05 and 2.0")
     if not 1 <= int(top_k) <= 256:
         raise ValueError("top_k must be between 1 and 256")
+    if not 1.0 <= float(repetition_penalty) <= 2.0:
+        raise ValueError("repetition_penalty must be between 1.0 and 2.0")
+    if not 0 <= int(no_repeat_ngram_size) <= 16:
+        raise ValueError("no_repeat_ngram_size must be between 0 and 16")
     if not 1 <= int(chunk_tokens) <= 16:
         raise ValueError("chunk_tokens must be between 1 and 16")
 
@@ -714,7 +784,15 @@ def generate_stream(
                 else:
                     decode_compute_seconds += forward_elapsed
             sample_started = time.perf_counter()
-            next_token = _sample(logits, float(temperature), int(top_k), rng)
+            next_token = _sample(
+                logits,
+                float(temperature),
+                int(top_k),
+                rng,
+                generated_tokens=generated,
+                repetition_penalty=float(repetition_penalty),
+                no_repeat_ngram_size=int(no_repeat_ngram_size),
+            )
             decode_compute_seconds += time.perf_counter() - sample_started
             if first_token_ms is None:
                 first_token_ms = (time.perf_counter() - total_started) * 1000.0
@@ -802,6 +880,8 @@ def generate(
     max_new_tokens: int = DEFAULT_MAX_NEW_TOKENS,
     temperature: float = 0.8,
     top_k: int = 40,
+    repetition_penalty: float = 1.05,
+    no_repeat_ngram_size: int = 0,
 ) -> dict[str, Any]:
     """Compatibility wrapper that collects a streamed generation."""
     final: dict[str, Any] | None = None
@@ -810,6 +890,8 @@ def generate(
         max_new_tokens=max_new_tokens,
         temperature=temperature,
         top_k=top_k,
+        repetition_penalty=repetition_penalty,
+        no_repeat_ngram_size=no_repeat_ngram_size,
     ):
         if event.get("event") == "done":
             final = event
