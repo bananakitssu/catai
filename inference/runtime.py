@@ -758,6 +758,16 @@ def _sample(
     return int(candidate_ids[int(rng.choice(candidate_count, p=probabilities))])
 
 
+def _generation_token_budget(
+    context_length: int,
+    prompt_token_count: int,
+    requested_tokens: int,
+) -> int:
+    """Bound output so prompt plus generated tokens never exceed model context."""
+    available = max(0, int(context_length) - int(prompt_token_count))
+    return min(max(0, int(requested_tokens)), available)
+
+
 def generate_stream(
     messages: list[dict[str, str]],
     *,
@@ -854,6 +864,13 @@ def generate_stream(
         tokenize_ms = (time.perf_counter() - tokenize_started) * 1000.0
         if not input_tokens:
             raise ValueError("The prompt produced no model tokens")
+        generation_limit = _generation_token_budget(
+            context_length, len(input_tokens), int(max_new_tokens)
+        )
+        if generation_limit < 1:
+            raise ValueError(
+                "The prompt fills the model's active context window; there is no room to generate another token."
+            )
 
         after_user_segments = _context_role_token_segments(clean_messages, encode)
         # _fit_messages_to_context already guarantees this prompt fits. Keep
@@ -886,7 +903,7 @@ def generate_stream(
         decode_compute_seconds = 0.0
         first_token_ms = None
         flush_count = 0
-        for token_index in range(int(max_new_tokens)):
+        for token_index in range(generation_limit):
             if cache is None:
                 context = (input_tokens + generated)[-context_length:]
                 forward_started = time.perf_counter()
@@ -983,7 +1000,7 @@ def generate_stream(
 
             # Deliver a visible delta before spending time computing the next
             # token's logits, reducing first-token latency for streamed clients.
-            if token_index + 1 < int(max_new_tokens):
+            if token_index + 1 < generation_limit:
                 forward_started = time.perf_counter()
                 logits, cache = _forward_cached(
                     loaded["weights"], model_meta, [next_token], cache
@@ -1030,6 +1047,7 @@ def generate_stream(
             "model_revision": loaded["sha256"][:12],
             "tokens_in": len(input_tokens),
             "tokens_out": len(generated),
+            "generation_limit": generation_limit,
             "context_limit": context_length,
             "contextUsage": {
                 **context_usage,
