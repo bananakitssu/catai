@@ -153,7 +153,7 @@ def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
     monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
-    monkeypatch.setattr(inference_runtime, "_sample", lambda *args: next(generated_tokens))
+    monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
         [
@@ -202,7 +202,7 @@ def test_generate_stream_does_not_emit_whitespace_only_deltas(
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
     monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
-    monkeypatch.setattr(inference_runtime, "_sample", lambda *args: next(generated_tokens))
+    monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
         [{"role": "user", "content": "Say hi."}],
@@ -245,7 +245,7 @@ def test_generate_stream_accepts_native_tool_and_mcp_roles(
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
     monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
-    monkeypatch.setattr(inference_runtime, "_sample", lambda *args: next(generated_tokens))
+    monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
         [
@@ -484,7 +484,7 @@ def test_context_fitting_keeps_latest_message_when_system_prompt_fills_window() 
 
     assert fitted == [{"role": "user", "content": "Latest question."}]
     assert len(tokens) <= 40
-    assert tokenizer.decode(tokens).endswith("<|assistant|>\\n")
+    assert tokenizer.decode(tokens).endswith("<|assistant|>\n")
 
 
 def test_runtime_sampler_applies_repetition_penalty_to_generated_tokens() -> None:
