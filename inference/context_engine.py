@@ -1,8 +1,8 @@
 """Bounded, relevance-ranked retrieval over a large logical conversation history.
 
 The model still receives at most its checkpoint context length. This module
-lets the API retain and search a much larger history (up to 200k tokens) by
-splitting it into 1024-token storage chunks and selecting compact excerpts.
+searches a larger history (up to 200k tokens) by splitting it into 1024-token
+storage chunks and selecting compact excerpts for the active model window.
 """
 from __future__ import annotations
 
@@ -16,6 +16,11 @@ STORAGE_CHUNK_TOKENS = 1_024
 RETRIEVAL_SEGMENT_TOKENS = 256
 MAX_RETRIEVAL_CANDIDATES = 512
 _TOKEN_PATTERN = re.compile(r"[a-z0-9_]+", re.IGNORECASE)
+_ASSISTANT_ROLES = frozenset({
+    "assistant", "tool_call:assistant", "mcp_tool_call:assistant",
+    "assistant:Gemini", "assistant:Claude", "assistant:ChatGPT",
+    "assistant:Qwen", "assistant:DeepSeek",
+})
 
 
 def _terms(text: str) -> Counter[str]:
@@ -25,9 +30,7 @@ def _terms(text: str) -> Counter[str]:
 def _message_token_count(message: dict[str, str], encode: Callable[[str], list[int]]) -> int:
     role = message["role"]
     serialized = f"<|{role}|>\n{message['content']}\n"
-    if role in ("assistant", "tool_call:assistant", "mcp_tool_call:assistant",
-                "assistant:Gemini", "assistant:Claude", "assistant:ChatGPT",
-                "assistant:Qwen", "assistant:DeepSeek"):
+    if role in _ASSISTANT_ROLES:
         serialized += "<EOS>"
     return len(encode(serialized))
 
@@ -35,9 +38,10 @@ def _message_token_count(message: dict[str, str], encode: Callable[[str], list[i
 def _cap_history(
     messages: list[dict[str, str]],
     encode: Callable[[str], list[int]],
+    decode: Callable[[list[int]], str],
     logical_limit: int,
 ) -> tuple[list[dict[str, str]], int, bool]:
-    """Keep system and latest message, trimming the oldest history first."""
+    """Keep the system and latest message, trimming the oldest history first."""
     if not messages:
         return [], 0, False
     if len(messages) == 1:
@@ -49,7 +53,7 @@ def _cap_history(
     latest_count = _message_token_count(latest, encode)
     remaining = max(0, logical_limit - system_count - latest_count)
     kept_reversed: list[dict[str, str]] = []
-    history_truncated = False
+    truncated = system_count + latest_count > logical_limit
 
     for message in reversed(messages[1:-1]):
         message_count = _message_token_count(message, encode)
@@ -58,30 +62,23 @@ def _cap_history(
             remaining -= message_count
             continue
 
-        available = max(0, remaining)
-        content_tokens = encode(message["content"])
-        # Reserve a small allowance for the message role marker.
-        take = min(len(content_tokens), available)
-        if take:
-            kept_reversed.append({**message, "content": message["content"] if take == len(content_tokens) else _decode_tail(content_tokens, take)})
-        history_truncated = True
+        overhead = _message_token_count({**message, "content": ""}, encode)
+        available = max(0, remaining - overhead)
+        ids = encode(message["content"])
+        if available:
+            kept_reversed.append({**message, "content": decode(ids[-available:])})
+        truncated = True
         remaining = 0
         break
 
     capped = [system, *reversed(kept_reversed), latest]
     total = sum(_message_token_count(message, encode) for message in capped)
-    return capped, min(total, logical_limit), history_truncated or total > logical_limit
-
-
-def _decode_tail(tokens: list[int], count: int) -> str:
-    # Replaced by the caller-specific decoder in prepare_context.
-    return ""
+    return capped, min(total, logical_limit), truncated or total > logical_limit
 
 
 def _make_storage_chunks(
     messages: list[dict[str, str]],
     encode: Callable[[str], list[int]],
-    decode: Callable[[list[int]], str],
     chunk_size: int,
 ) -> list[dict[str, Any]]:
     chunks: list[dict[str, Any]] = []
@@ -90,23 +87,21 @@ def _make_storage_chunks(
         for chunk_index, start in enumerate(range(0, len(token_ids), chunk_size)):
             end = min(len(token_ids), start + chunk_size)
             part = token_ids[start:end]
-            if not part:
-                continue
-            chunks.append({
-                "message_index": message_index,
-                "chunk_index": chunk_index,
-                "role": message["role"],
-                "token_ids": part,
-                "text": decode(part),
-                "start": start,
-                "end": end,
-            })
+            if part:
+                chunks.append({
+                    "message_index": message_index,
+                    "chunk_index": chunk_index,
+                    "role": message["role"],
+                    "token_ids": part,
+                    "start": start,
+                })
     return chunks
 
 
 def _rank_segments(
     chunks: list[dict[str, Any]],
     query: str,
+    decode: Callable[[list[int]], str],
     segment_size: int,
     max_candidates: int,
 ) -> list[dict[str, Any]]:
@@ -116,7 +111,7 @@ def _rank_segments(
         ids = chunk["token_ids"]
         for segment_index, start in enumerate(range(0, len(ids), segment_size)):
             part = ids[start:start + segment_size]
-            text = chunk["text"] if len(part) == len(ids) else None
+            text = decode(part)
             documents.append({
                 **chunk,
                 "segment_index": segment_index,
@@ -126,8 +121,7 @@ def _rank_segments(
 
     if not documents:
         return []
-    term_counts = [_terms(doc["segment_text"] if doc["segment_text"] is not None else "") for doc in documents]
-    # Segment text for partial chunks is decoded lazily by prepare_context.
+    term_counts = [_terms(doc["segment_text"]) for doc in documents]
     document_frequency: Counter[str] = Counter()
     lengths = []
     for counts in term_counts:
@@ -146,12 +140,14 @@ def _rank_segments(
                 continue
             idf = math.log(1.0 + (total_documents - document_frequency[term] + 0.5) / (document_frequency[term] + 0.5))
             score += idf * (frequency * 2.5) / (frequency + 1.5 * (0.25 + 0.75 * length / average_length))
-        # A modest recency prior preserves conversational continuity when
-        # lexical relevance is similar, without overpowering a strong match.
+        # A modest recency prior preserves conversational continuity.
         score += 0.08 * (doc["message_index"] / max(1, len(chunks)))
         doc["score"] = score
 
-    documents.sort(key=lambda item: (item["score"], item["message_index"], item["start"]), reverse=True)
+    documents.sort(
+        key=lambda item: (item["score"], item["message_index"], item["start"], item["segment_index"]),
+        reverse=True,
+    )
     return documents[:max_candidates]
 
 
@@ -167,112 +163,73 @@ def prepare_context(
     segment_size: int = RETRIEVAL_SEGMENT_TOKENS,
     max_candidates: int = MAX_RETRIEVAL_CANDIDATES,
 ) -> tuple[list[dict[str, str]], dict[str, Any]]:
-    """Select relevant history while preserving the latest turn and system prompt."""
+    """Select relevant history while preserving the system prompt and latest turn."""
     if not messages:
         return [], {
-            "logicalLimit": logical_limit,
-            "logicalTokens": 0,
-            "logicalTruncated": False,
-            "chunkSize": chunk_size,
-            "chunksTotal": 0,
-            "chunksSelected": 0,
-            "segmentsSelected": 0,
-            "retrievalTokens": 0,
+            "logicalLimit": logical_limit, "logicalTokens": 0,
+            "logicalTruncated": False, "chunkSize": chunk_size,
+            "chunksTotal": 0, "chunksSelected": 0,
+            "segmentsSelected": 0, "retrievalTokens": 0,
         }
 
-    capped, logical_tokens, logical_truncated = _cap_history(messages, encode, logical_limit)
-    # If the cap cut through a message, preserve its exact token tail.
-    # _cap_history only needs to trim in oversized histories; rebuild that
-    # edge case with the tokenizer's decoder rather than retaining raw text.
-    if logical_truncated:
-        system, latest = capped[0], capped[-1]
-        budget = max(0, logical_limit - _message_token_count(system, encode) - _message_token_count(latest, encode))
-        rebuilt: list[dict[str, str]] = []
-        for message in reversed(messages[1:-1]):
-            ids = encode(message["content"])
-            message_cost = _message_token_count(message, encode)
-            if message_cost <= budget:
-                rebuilt.append(message)
-                budget -= message_cost
-            elif budget > 0:
-                rebuilt.append({**message, "content": decode(ids[-budget:])})
-                budget = 0
-                break
-            else:
-                break
-        capped = [system, *reversed(rebuilt), latest]
-        logical_tokens = min(
-            logical_limit,
-            sum(_message_token_count(message, encode) for message in capped),
-        )
-
-    if len(capped) <= 2:
-        return capped, {
-            "logicalLimit": logical_limit,
-            "logicalTokens": logical_tokens,
-            "logicalTruncated": logical_truncated,
-            "chunkSize": chunk_size,
-            "chunksTotal": 0,
-            "chunksSelected": 0,
-            "segmentsSelected": 0,
-            "retrievalTokens": 0,
-        }
-
-    system, latest = capped[0], capped[-1]
-    base_messages = [system, latest]
-    base_cost = len(encode(serialize(base_messages)))
-    if base_cost >= active_context_limit:
-        return base_messages, {
-            "logicalLimit": logical_limit,
-            "logicalTokens": logical_tokens,
-            "logicalTruncated": logical_truncated,
-            "chunkSize": chunk_size,
-            "chunksTotal": 0,
-            "chunksSelected": 0,
-            "segmentsSelected": 0,
-            "retrievalTokens": 0,
-        }
-
-    chunks = _make_storage_chunks(capped, encode, decode, chunk_size)
-    query = next(
-        (message["content"] for message in reversed(capped) if message["role"] == "user"),
-        latest["content"],
+    capped, logical_tokens, logical_truncated = _cap_history(
+        messages, encode, decode, logical_limit
     )
-    ranked = _rank_segments(chunks, query, segment_size, max_candidates)
-
-    selected: list[dict[str, str]] = []
-    selected_ranges: set[tuple[int, int]] = set()
-    selected_parent_chunks: set[tuple[int, int]] = set()
-    retrieval_tokens = 0
-    for candidate in ranked:
-        identity = (candidate["message_index"], candidate["chunk_index"], candidate["segment_index"])
-        if identity in selected_ranges:
-            continue
-        part = candidate["segment_tokens"]
-        text = decode(part)
-        if not text.strip():
-            continue
-        proposed = [*selected, {"role": candidate["role"], "content": text}]
-        trial = [system, *proposed, latest]
-        if len(encode(serialize(trial))) > active_context_limit:
-            continue
-        selected = proposed
-        selected_ranges.add(identity)
-        selected_parent_chunks.add((candidate["message_index"], candidate["chunk_index"]))
-        retrieval_tokens += len(part)
-
-    # Model input order must match the original conversation chronology.
-    selected_with_positions = []
-    for message, identity in zip(selected, sorted(selected_ranges)):
-        selected_with_positions.append((identity, message))
-    selected_with_positions.sort(key=lambda item: item[0])
-    ordered_history = [message for _, message in selected_with_positions]
-    prepared = [system, *ordered_history, latest]
-    stats = {
+    empty_stats = {
         "logicalLimit": logical_limit,
         "logicalTokens": logical_tokens,
         "logicalTruncated": logical_truncated,
         "chunkSize": chunk_size,
+        "chunksTotal": 0,
+        "chunksSelected": 0,
+        "segmentsSelected": 0,
+        "retrievalTokens": 0,
+    }
+    if len(capped) <= 2:
+        return capped, empty_stats
+
+    system, latest = capped[0], capped[-1]
+    base_messages = [system, latest]
+    if len(encode(serialize(base_messages))) >= active_context_limit:
+        return base_messages, empty_stats
+
+    chunks = _make_storage_chunks(capped, encode, chunk_size)
+    query = next(
+        (message["content"] for message in reversed(capped) if message["role"] == "user"),
+        latest["content"],
+    )
+    ranked = _rank_segments(chunks, query, decode, segment_size, max_candidates)
+
+    selected: list[tuple[tuple[int, int, int], dict[str, str]]] = []
+    selected_ranges: set[tuple[int, int, int]] = set()
+    selected_parent_chunks: set[tuple[int, int]] = set()
+    retrieval_tokens = 0
+    for candidate in ranked:
+        identity = (
+            candidate["message_index"],
+            candidate["chunk_index"],
+            candidate["segment_index"],
+        )
+        if identity in selected_ranges:
+            continue
+        text = candidate["segment_text"]
+        if not text.strip():
+            continue
+        proposed_message = {"role": candidate["role"], "content": text}
+        trial = [system, *(message for _, message in selected), proposed_message, latest]
+        if len(encode(serialize(trial))) > active_context_limit:
+            continue
+        selected.append((identity, proposed_message))
+        selected_ranges.add(identity)
+        selected_parent_chunks.add((candidate["message_index"], candidate["chunk_index"]))
+        retrieval_tokens += len(candidate["segment_tokens"])
+
+    # Model input order must match the original conversation chronology.
+    selected.sort(key=lambda item: item[0])
+    ordered_history = [message for _, message in selected]
+    prepared = [system, *ordered_history, latest]
+    stats = {
+        **empty_stats,
         "chunksTotal": len(chunks),
         "chunksSelected": len(selected_parent_chunks),
         "segmentsSelected": len(selected_ranges),
