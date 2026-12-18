@@ -636,25 +636,36 @@ def _forward_cached(
     max_seq_len = int(model["max_seq_len"])
     if cache is None:
         cache = {
+            # "position" is the absolute RoPE position; "length" is the number
+            # of currently retained tokens in the rolling attention window.
             "position": 0,
+            "length": 0,
             "max_seq_len": max_seq_len,
             "layers": [None] * n_layers,
         }
-    past_len = int(cache["position"])
+    past_position = int(cache["position"])
+    past_len = int(cache["length"])
     seq_len = len(tokens)
-    end_position = past_len + seq_len
-    if end_position > max_seq_len:
-        raise ValueError("KV cache capacity exceeded; rebuild the cache for the active context window")
+    if seq_len > max_seq_len:
+        raise ValueError("KV cache input exceeds the active context window")
+
+    # Keep decoding incremental after the window fills. Evict only the oldest
+    # cached keys/values, while absolute RoPE positions continue increasing.
+    overflow = max(0, past_len + seq_len - max_seq_len)
+    retained_past_len = past_len - overflow
+    active_len = retained_past_len + seq_len
+    end_position = past_position + seq_len
     x = weights["token_embedding.weight"][np.asarray(tokens, dtype=np.int64)]
 
     inv_freq = 1.0 / (10000.0 ** (np.arange(0, head_dim, 2, dtype=np.float32) / head_dim))
-    positions = np.arange(past_len, end_position, dtype=np.float32)
+    positions = np.arange(past_position, end_position, dtype=np.float32)
     freqs = np.outer(positions, inv_freq)
     angles = np.concatenate((freqs, freqs), axis=-1)
     cos = np.cos(angles)[None, :, :].astype(np.float32, copy=False)
     sin = np.sin(angles)[None, :, :].astype(np.float32, copy=False)
     causal_mask = (
-        np.arange(end_position)[None, :] > (past_len + np.arange(seq_len)[:, None])
+        np.arange(active_len)[None, :]
+        > (retained_past_len + np.arange(seq_len)[:, None])
     )
 
     for index in range(n_layers):
@@ -673,10 +684,13 @@ def _forward_cached(
             cache["layers"][index] = (keys, values)
         else:
             keys, values = layer_cache
-        keys[:, past_len:end_position, :] = current_k
-        values[:, past_len:end_position, :] = current_v
-        active_keys = keys[:, :end_position, :]
-        active_values = values[:, :end_position, :]
+        if overflow:
+            keys[:, :retained_past_len, :] = keys[:, overflow:past_len, :]
+            values[:, :retained_past_len, :] = values[:, overflow:past_len, :]
+        keys[:, retained_past_len:active_len, :] = current_k
+        values[:, retained_past_len:active_len, :] = current_v
+        active_keys = keys[:, :active_len, :]
+        active_values = values[:, :active_len, :]
 
         scores = (q @ active_keys.transpose(0, 2, 1)) * (head_dim ** -0.5)
         scores = np.where(causal_mask[None, :, :], -1.0e30, scores)
@@ -694,6 +708,7 @@ def _forward_cached(
         x = x + (gate * value) @ weights[prefix + "mlp.w2.weight"].T
 
     cache["position"] = end_position
+    cache["length"] = active_len
     x = _rms_norm(x, weights["norm.weight"])
     return x[-1] @ weights["lm_head.weight"].T, cache
 
@@ -920,15 +935,12 @@ def generate_stream(
 
             # Deliver a visible delta before spending time computing the next
             # token's logits, reducing first-token latency for streamed clients.
-            if token_index + 1 < int(max_new_tokens) and len(input_tokens) + len(generated) <= context_length:
+            if token_index + 1 < int(max_new_tokens):
                 forward_started = time.perf_counter()
                 logits, cache = _forward_cached(
                     loaded["weights"], model_meta, [next_token], cache
                 )
                 decode_compute_seconds += time.perf_counter() - forward_started
-            else:
-                # Rebase RoPE positions after the sliding context window advances.
-                cache = None
 
         final_delta = decode(generated[sent_tokens:])
         if final_delta:
