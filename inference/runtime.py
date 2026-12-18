@@ -926,7 +926,7 @@ def generate_stream(
                             update = updates.get()
                             if update[0] == "progress":
                                 completed, total = update[1], update[2]
-                                progress = 60 + int(40 * completed / max(1, total))
+                                progress = 60 + int(39 * completed / max(1, total))
                                 prefill_progress = max(prefill_progress, min(100, progress))
                                 yield {"event": "progress", "progress": prefill_progress}
                             elif update[0] == "error":
