@@ -26,9 +26,12 @@ import boto3
 import numpy as np
 from botocore.config import Config
 
+from context_engine import prepare_context
+
 MODEL_FILE = Path(tempfile.gettempdir()) / "catai-sft.npz"
 IDLE_SECONDS = max(15, int(os.environ.get("CATAI_MODEL_IDLE_SECONDS", "60")))
-MAX_PROMPT_MESSAGES = 40
+MAX_PROMPT_MESSAGES = 2_048
+MAX_MESSAGE_CHARS = 1_000_000
 DEFAULT_MAX_NEW_TOKENS = 160
 # This is an API validation ceiling, not a promise that one serverless request can
 # finish 200k tokens before its platform execution deadline.
@@ -764,8 +767,8 @@ def generate_stream(
         if not isinstance(message, dict) or message.get("role") not in SUPPORTED_MESSAGE_ROLES:
             raise ValueError("each message must have a supported role")
         content = message.get("content")
-        if not isinstance(content, str) or not content.strip() or len(content) > 12000:
-            raise ValueError("message content must be non-empty and at most 12000 characters")
+        if not isinstance(content, str) or not content.strip() or len(content) > MAX_MESSAGE_CHARS:
+            raise ValueError(f"message content must be non-empty and at most {MAX_MESSAGE_CHARS} characters")
         clean_messages.append({"role": message["role"], "content": content})
     if not 1 <= int(max_new_tokens) <= MAX_NEW_TOKENS:
         raise ValueError(f"max_new_tokens must be between 1 and {MAX_NEW_TOKENS}")
@@ -802,6 +805,13 @@ def generate_stream(
         tokenize_started = time.perf_counter()
         encode, decode, eos = _tokenizer_from_metadata(metadata)
         clean_messages = _ensure_default_system_message(clean_messages)
+        clean_messages, logical_context = prepare_context(
+            clean_messages,
+            encode,
+            decode,
+            _serialize_messages,
+            context_length,
+        )
 
         # Measure each role independently using the same tokenizer and
         # serialization as the actual model input. Role counts include their
@@ -842,6 +852,7 @@ def generate_stream(
                 for role in ("system", "user", "assistant", "other", "total")
             },
             "assistantDelta": None,
+            "logicalContext": logical_context,
         }
         yield {"event": "context", "contextUsage": context_usage}
 
@@ -952,6 +963,7 @@ def generate_stream(
                     )[role] - after_user_counts[role]
                     for role in ("system", "user", "assistant", "other", "total")
                 },
+                "logicalContext": logical_context,
             },
             "metrics": {
                 "model_load_ms": round(model_load_ms, 2),
