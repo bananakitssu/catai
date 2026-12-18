@@ -173,14 +173,21 @@ def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     context_event = next(event for event in events if event["event"] == "context")
     usage = context_event["contextUsage"]
     assert usage["limit"] == 768
-    assert usage["afterUserTokens"] == usage["beforeAssistantTokens"]
-    assert usage["userDeltaTokens"] == usage["afterUserTokens"] - usage["beforeUserTokens"]
-    final_usage = events[-1]["contextUsage"]
-    assert final_usage["afterAssistantTokens"] is not None
-    assert final_usage["assistantDeltaTokens"] == (
-        final_usage["afterAssistantTokens"] - final_usage["beforeAssistantTokens"]
+    assert usage["afterUser"]["total"] == sum(
+        usage["afterUser"][role] for role in ("system", "user", "assistant", "other")
     )
-    assert 0 <= final_usage["afterAssistantTokens"] <= final_usage["limit"]
+    assert usage["afterUser"]["system"] > 0
+    assert usage["afterUser"]["user"] > 0
+    assert usage["afterUser"]["assistant"] > 0
+    assert usage["userDelta"]["total"] == (
+        usage["afterUser"]["total"] - usage["beforeUser"]["total"]
+    )
+    final_usage = events[-1]["contextUsage"]
+    assert final_usage["afterAssistant"] is not None
+    assert final_usage["assistantDelta"]["total"] == (
+        final_usage["afterAssistant"]["total"] - usage["afterUser"]["total"]
+    )
+    assert 0 <= final_usage["afterAssistant"]["total"] <= final_usage["limit"]
 
 
 def test_generate_stream_does_not_emit_whitespace_only_deltas(
