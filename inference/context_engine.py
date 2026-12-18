@@ -144,6 +144,10 @@ def _rank_segments(
         lengths.append(sum(counts.values()))
     average_length = max(1.0, sum(lengths) / max(1, len(lengths)))
     total_documents = len(documents)
+    newest_message_index = max(
+        (int(chunk["message_index"]) for chunk in chunks),
+        default=1,
+    )
 
     for index, doc in enumerate(documents):
         counts = term_counts[index]
@@ -155,8 +159,9 @@ def _rank_segments(
                 continue
             idf = math.log(1.0 + (total_documents - document_frequency[term] + 0.5) / (document_frequency[term] + 0.5))
             score += idf * (frequency * 2.5) / (frequency + 1.5 * (0.25 + 0.75 * length / average_length))
-        # A modest recency prior preserves conversational continuity.
-        score += 0.08 * (doc["message_index"] / max(1, len(chunks)))
+        # Normalize by message position, not chunk count: one long message may
+        # produce many chunks, but that must not weaken the recency prior.
+        score += 0.08 * (doc["message_index"] / max(1, newest_message_index))
         doc["score"] = score
 
     documents.sort(
@@ -209,10 +214,12 @@ def prepare_context(
         return base_messages, empty_stats
 
     chunks = _make_storage_chunks(capped, encode, chunk_size)
-    query = next(
-        (message["content"] for message in reversed(capped) if message["role"] == "user"),
-        latest["content"],
-    )
+    # Include several recent user turns so short follow-ups such as "what about
+    # them?" can still retrieve the subject introduced in the preceding turn.
+    recent_user_messages = [
+        message["content"] for message in capped if message["role"] == "user"
+    ][-4:]
+    query = "\\n".join(recent_user_messages) or latest["content"]
     ranked = _rank_segments(chunks, query, decode, segment_size, max_candidates)
 
     selected: list[tuple[tuple[int, int, int], dict[str, str]]] = []
