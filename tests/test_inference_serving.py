@@ -16,6 +16,7 @@ from catai.model import CatAI
 from catai.tokenizer import BPETokenizer, CharTokenizer, EOS_TOKEN
 from export_inference import export_checkpoint
 import runtime as inference_runtime
+import context_engine
 import pytest
 
 
@@ -507,6 +508,36 @@ def test_context_fitting_keeps_recent_messages_at_message_boundaries() -> None:
     assert all(message in messages for message in fitted)
 
 
+def test_retrieved_history_survives_final_runtime_context_fit() -> None:
+    tokenizer = CharTokenizer.default()
+    messages = [
+        {"role": "system", "content": "Be helpful."},
+        {"role": "user", "content": "Remember that my favorite animal is the axolotl."},
+        {"role": "assistant", "content": "I'll keep that in mind."},
+        {"role": "user", "content": "We also discussed gardening and roses."},
+        {"role": "assistant", "content": "Roses are flowering plants."},
+        {"role": "user", "content": "What was my favorite animal again?"},
+    ]
+
+    selected, stats = context_engine.prepare_context(
+        messages,
+        tokenizer.encode,
+        tokenizer.decode,
+        inference_runtime._serialize_messages,
+        active_context_limit=190,
+        chunk_size=128,
+        segment_size=128,
+    )
+    final_messages, tokens = inference_runtime._fit_messages_to_context_if_needed(
+        selected, tokenizer.encode, context_length=190
+    )
+
+    assert stats["segmentsSelected"] >= 1
+    assert final_messages == selected
+    assert any("axolotl" in message["content"].lower() for message in final_messages[1:-1])
+    assert len(tokens) <= 190
+
+
 def test_context_fitting_truncates_only_the_latest_message_when_necessary() -> None:
     tokenizer = CharTokenizer.default()
     messages = [
@@ -524,20 +555,17 @@ def test_context_fitting_truncates_only_the_latest_message_when_necessary() -> N
     assert len(tokens) <= 80
 
 
-def test_context_fitting_keeps_latest_message_when_system_prompt_fills_window() -> None:
+def test_context_fitting_rejects_a_system_prompt_that_fills_window() -> None:
     tokenizer = CharTokenizer.default()
     messages = [
         {"role": "system", "content": "S" * 100},
         {"role": "user", "content": "Latest question."},
     ]
 
-    fitted, tokens = inference_runtime._fit_messages_to_context(
-        messages, tokenizer.encode, context_length=40
-    )
-
-    assert fitted == [{"role": "user", "content": "Latest question."}]
-    assert len(tokens) <= 40
-    assert tokenizer.decode(tokens).endswith("<|assistant|>\n")
+    with pytest.raises(ValueError, match="system prompt requires"):
+        inference_runtime._fit_messages_to_context(
+            messages, tokenizer.encode, context_length=40
+        )
 
 
 def test_runtime_sampler_applies_repetition_penalty_to_generated_tokens() -> None:
