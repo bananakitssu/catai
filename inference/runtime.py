@@ -221,6 +221,18 @@ def _fit_messages_to_context(
     fitted = [system, *reversed(selected)]
     return fitted, encode(_serialize_messages(fitted))
 
+def _fit_messages_to_context_if_needed(
+    messages: list[dict[str, str]],
+    encode,
+    context_length: int,
+) -> tuple[list[dict[str, str]], list[int]]:
+    """Preserve prepared retrieval results when they already fit the model window."""
+    token_ids = encode(_serialize_messages(messages))
+    if len(token_ids) <= context_length:
+        return messages, token_ids
+    return _fit_messages_to_context(messages, encode, context_length)
+
+
 _LOCK = threading.RLock()
 _MODEL: dict[str, Any] | None = None
 _LAST_USED = 0.0
@@ -858,7 +870,7 @@ def generate_stream(
         # the system role from the displayed accounting.
         before_user_counts = _context_role_counts(before_fitted_messages, encode)
 
-        clean_messages, input_tokens = _fit_messages_to_context(
+        clean_messages, input_tokens = _fit_messages_to_context_if_needed(
             clean_messages, encode, context_length
         )
         tokenize_ms = (time.perf_counter() - tokenize_started) * 1000.0
