@@ -458,3 +458,51 @@ def test_context_fitting_truncates_only_the_latest_message_when_necessary() -> N
     assert fitted[-1]["content"]
     assert len(fitted[-1]["content"]) < len(messages[-1]["content"])
     assert len(tokens) <= 80
+
+
+def test_context_fitting_keeps_latest_message_when_system_prompt_fills_window() -> None:
+    tokenizer = CharTokenizer.default()
+    messages = [
+        {"role": "system", "content": "S" * 100},
+        {"role": "user", "content": "Latest question."},
+    ]
+
+    fitted, tokens = inference_runtime._fit_messages_to_context(
+        messages, tokenizer.encode, context_length=40
+    )
+
+    assert fitted == [{"role": "user", "content": "Latest question."}]
+    assert len(tokens) <= 40
+    assert tokenizer.decode(tokens).endswith("<|assistant|>\\n")
+
+
+def test_runtime_sampler_applies_repetition_penalty_to_generated_tokens() -> None:
+    logits = np.array([0.0, 4.0, 3.0], dtype=np.float32)
+    rng = np.random.default_rng(3)
+
+    selected = inference_runtime._sample(
+        logits,
+        temperature=0.01,
+        top_k=3,
+        rng=rng,
+        generated_tokens=[1],
+        repetition_penalty=2.0,
+    )
+
+    assert selected == 2
+
+
+def test_runtime_sampler_blocks_repeated_ngrams_when_enabled() -> None:
+    logits = np.array([0.0, 1.0, 10.0], dtype=np.float32)
+    rng = np.random.default_rng(3)
+
+    selected = inference_runtime._sample(
+        logits,
+        temperature=0.01,
+        top_k=3,
+        rng=rng,
+        generated_tokens=[0, 1, 0],
+        no_repeat_ngram_size=2,
+    )
+
+    assert selected != 1
