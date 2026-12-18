@@ -106,6 +106,52 @@ def _serialize_messages(messages: list[dict[str, str]]) -> str:
     parts.append("<|assistant|>\n")
     return "".join(parts)
 
+def _context_role_token_segments(messages: list[dict[str, str]], encode) -> list[tuple[str, int]]:
+    """Attribute serialized prompt tokens to the message role that introduced them.
+
+    Prefix-length differences keep the role buckets additive: their sum is
+    exactly the tokenizer count for the complete serialized context.
+    """
+    segments: list[tuple[str, int]] = []
+    prefix = ""
+    previous_count = 0
+    for message in messages:
+        role = message["role"]
+        chunk = f"<|{role}|>\\n{message['content']}\\n"
+        if role in ASSISTANT_OUTPUT_ROLES:
+            chunk += "<EOS>"
+        prefix += chunk
+        current_count = len(encode(prefix))
+        segments.append((role if role in ("system", "user", "assistant") else "other", current_count - previous_count))
+        previous_count = current_count
+
+    # The trailing assistant prefix is part of the actual model input too.
+    prefix += "<|assistant|>\\n"
+    current_count = len(encode(prefix))
+    segments.append(("assistant", current_count - previous_count))
+    return segments
+
+
+def _context_role_counts(messages: list[dict[str, str]], encode) -> dict[str, int]:
+    counts = {"system": 0, "user": 0, "assistant": 0, "other": 0}
+    for role, count in _context_role_token_segments(messages, encode):
+        counts[role] += count
+    counts["total"] = sum(counts.values())
+    return counts
+
+
+def _trim_context_role_segments(segments: list[tuple[str, int]], limit: int) -> dict[str, int]:
+    """Apply the model's left truncation while preserving token-role attribution."""
+    remaining = max(0, sum(count for _, count in segments) - limit)
+    counts = {"system": 0, "user": 0, "assistant": 0, "other": 0}
+    for role, count in segments:
+        removed = min(remaining, max(0, count))
+        remaining -= removed
+        counts[role] += count - removed
+    counts["total"] = sum(counts.values())
+    return counts
+
+
 def _fit_messages_to_context(
     messages: list[dict[str, str]],
     encode,
@@ -757,23 +803,25 @@ def generate_stream(
         encode, decode, eos = _tokenizer_from_metadata(metadata)
         clean_messages = _ensure_default_system_message(clean_messages)
 
-        # Measure the context immediately before the newest user message using
-        # the same tokenizer and fitting rules as the actual model prompt.
+        # Measure each role independently using the same tokenizer and
+        # serialization as the actual model input. Role counts include their
+        # message markers; the assistant bucket also includes the reply prefix.
         if clean_messages[-1]["role"] == "user":
             before_user_messages = clean_messages[:-1]
         else:
             before_user_messages = clean_messages
-        if len(before_user_messages) == 1:
-            # A system prompt can itself exceed a tiny model window. There is
-            # no prior user turn to fit in that case, so report saturated usage.
-            before_user_count = min(
-                context_length, len(encode(_serialize_messages(before_user_messages)))
-            )
-        else:
-            _, before_user_tokens = _fit_messages_to_context(
+
+        if len(before_user_messages) > 1:
+            before_fitted_messages, before_user_tokens = _fit_messages_to_context(
                 before_user_messages, encode, context_length
             )
-            before_user_count = len(before_user_tokens)
+            before_user_counts = _trim_context_role_segments(
+                _context_role_token_segments(before_fitted_messages, encode), context_length
+            )
+        else:
+            before_user_counts = _trim_context_role_segments(
+                _context_role_token_segments(before_user_messages, encode), context_length
+            )
 
         clean_messages, input_tokens = _fit_messages_to_context(
             clean_messages, encode, context_length
@@ -782,15 +830,18 @@ def generate_stream(
         if not input_tokens:
             raise ValueError("The prompt produced no model tokens")
 
-        after_user_count = len(input_tokens)
+        after_user_segments = _context_role_token_segments(clean_messages, encode)
+        after_user_counts = _trim_context_role_segments(after_user_segments, context_length)
         context_usage = {
             "limit": context_length,
-            "beforeUserTokens": before_user_count,
-            "afterUserTokens": after_user_count,
-            "userDeltaTokens": after_user_count - before_user_count,
-            "beforeAssistantTokens": after_user_count,
-            "afterAssistantTokens": None,
-            "assistantDeltaTokens": None,
+            "beforeUser": before_user_counts,
+            "afterUser": after_user_counts,
+            "afterAssistant": None,
+            "userDelta": {
+                role: after_user_counts[role] - before_user_counts[role]
+                for role in ("system", "user", "assistant", "other", "total")
+            },
+            "assistantDelta": None,
         }
         yield {"event": "context", "contextUsage": context_usage}
 
@@ -892,10 +943,15 @@ def generate_stream(
             "context_limit": context_length,
             "contextUsage": {
                 **context_usage,
-                "afterAssistantTokens": min(context_length, len(input_tokens) + len(generated)),
-                "assistantDeltaTokens": (
-                    min(context_length, len(input_tokens) + len(generated)) - len(input_tokens)
+                "afterAssistant": _trim_context_role_segments(
+                    [*after_user_segments, ("assistant", len(generated))], context_length
                 ),
+                "assistantDelta": {
+                    role: _trim_context_role_segments(
+                        [*after_user_segments, ("assistant", len(generated))], context_length
+                    )[role] - after_user_counts[role]
+                    for role in ("system", "user", "assistant", "other", "total")
+                },
             },
             "metrics": {
                 "model_load_ms": round(model_load_ms, 2),
