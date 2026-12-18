@@ -219,7 +219,7 @@ def prepare_context(
     recent_user_messages = [
         message["content"] for message in capped if message["role"] == "user"
     ][-4:]
-    query = "\\n".join(recent_user_messages) or latest["content"]
+    query = " ".join(recent_user_messages) or latest["content"]
     ranked = _rank_segments(chunks, query, decode, segment_size, max_candidates)
 
     selected: list[tuple[tuple[int, int, int], dict[str, str]]] = []
