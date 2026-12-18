@@ -153,7 +153,7 @@ def _context_role_token_segments(messages: list[dict[str, str]], encode) -> list
     previous_count = 0
     for message in messages:
         role = message["role"]
-        chunk = f"<|{role}|>\\n{message['content']}\\n"
+        chunk = f"<|{role}|>\n{message['content']}\n"
         if role in ASSISTANT_OUTPUT_ROLES:
             chunk += "<EOS>"
         prefix += chunk
@@ -162,7 +162,7 @@ def _context_role_token_segments(messages: list[dict[str, str]], encode) -> list
         previous_count = current_count
 
     # The trailing assistant prefix is part of the actual model input too.
-    prefix += "<|assistant|>\\n"
+    prefix += "<|assistant|>\n"
     current_count = len(encode(prefix))
     segments.append(("assistant", current_count - previous_count))
     return segments
@@ -879,16 +879,15 @@ def generate_stream(
             before_user_messages = clean_messages
 
         if len(before_user_messages) > 1:
-            before_fitted_messages, before_user_tokens = _fit_messages_to_context(
+            before_fitted_messages, _ = _fit_messages_to_context(
                 before_user_messages, encode, context_length
             )
-            before_user_counts = _trim_context_role_segments(
-                _context_role_token_segments(before_fitted_messages, encode), context_length
-            )
         else:
-            before_user_counts = _trim_context_role_segments(
-                _context_role_token_segments(before_user_messages, encode), context_length
-            )
+            before_fitted_messages = before_user_messages
+        # Context fitting has already selected/truncated the actual messages.
+        # Do not apply another left-trim here: that would incorrectly discard
+        # the system role from the displayed accounting.
+        before_user_counts = _context_role_counts(before_fitted_messages, encode)
 
         clean_messages, input_tokens = _fit_messages_to_context(
             clean_messages, encode, context_length
@@ -898,7 +897,9 @@ def generate_stream(
             raise ValueError("The prompt produced no model tokens")
 
         after_user_segments = _context_role_token_segments(clean_messages, encode)
-        after_user_counts = _trim_context_role_segments(after_user_segments, context_length)
+        # _fit_messages_to_context already guarantees this prompt fits. Keep
+        # every role contribution, including the system prompt.
+        after_user_counts = _context_role_counts(clean_messages, encode)
         yield {"event": "progress", "progress": 60}
         context_usage = {
             "limit": context_length,
