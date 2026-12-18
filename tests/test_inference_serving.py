@@ -218,6 +218,7 @@ def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     context_event = next(event for event in events if event["event"] == "context")
     usage = context_event["contextUsage"]
     assert usage["limit"] == 768
+    assert events[-1]["generation_limit"] == 2
     assert usage["afterUser"]["total"] == sum(
         usage["afterUser"][role] for role in ("system", "user", "assistant", "other")
     )
@@ -569,6 +570,27 @@ def test_runtime_sampler_blocks_repeated_ngrams_when_enabled() -> None:
     )
 
     assert selected != 1
+
+@pytest.mark.parametrize(
+    ("context_length", "prompt_tokens", "requested_tokens", "expected"),
+    [
+        (768, 200, 100, 100),
+        (768, 700, 200_000, 68),
+        (768, 768, 200_000, 0),
+        (768, 900, 200_000, 0),
+        (768, 200, 2, 2),
+    ],
+)
+def test_generation_token_budget_stays_inside_active_context(
+    context_length: int,
+    prompt_tokens: int,
+    requested_tokens: int,
+    expected: int,
+) -> None:
+    assert inference_runtime._generation_token_budget(
+        context_length, prompt_tokens, requested_tokens
+    ) == expected
+
 
 def test_inference_allows_200k_generation_limit_and_rejects_values_above_it() -> None:
     assert inference_runtime.MAX_NEW_TOKENS == 200_000
