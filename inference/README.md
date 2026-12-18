@@ -78,7 +78,7 @@ Banana Data Center owns the authenticated conversation history in Upstash.
 
 ## Chunked logical context
 
-The inference service accepts up to 2,048 messages in a request body of at
+The inference service accepts up to 10,000 messages in a request body of at
 most 4 MiB, with each message capped at 1,000,000 characters. The runtime keeps
 a **200,000-token logical history budget** and divides historical message
 content into 1,024-token storage chunks. It ranks 256-token excerpts against
