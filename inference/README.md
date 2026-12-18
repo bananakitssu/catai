@@ -76,6 +76,29 @@ model-load time, first-token latency, decode time, throughput, and stream flush 
 does not save conversations;
 Banana Data Center owns the authenticated conversation history in Upstash.
 
+## Chunked logical context
+
+The inference service accepts up to 10,000 messages in a request body of at
+most 4 MiB, with each message capped at 1,000,000 characters. The runtime keeps
+a **200,000-token logical history budget** and divides historical message
+content into 1,024-token storage chunks. It ranks 256-token excerpts against
+the latest user message, then assembles the most relevant excerpts in their
+original chronological order.
+
+This is retrieval-augmented context, not a 200,000-token transformer attention
+window. The model still receives no more than the `max_seq_len` stored in its
+checkpoint (currently commonly 1,024 tokens). System instructions and the
+latest message take priority; older history is selected by lexical relevance
+with a small recency preference. If history exceeds 200,000 tokens, the oldest
+content is trimmed first. The `contextUsage.logicalContext` object reports
+the logical token count, truncation state, storage chunks, selected chunks,
+and retrieved tokens. The existing `contextUsage.limit` continues to report
+the actual checkpoint inference window.
+
+The endpoint is stateless and does not archive history itself. The caller
+must send the conversation history it wants searched on each request; Banana
+Data Center remains responsible for durable conversation storage.
+
 ## Generation performance
 
 The NumPy runtime uses preallocated per-layer key/value buffers, top-K-only
@@ -101,7 +124,9 @@ and a future cold start downloads the active model again.
 
 ## Important scope
 
-The current SFT artifact's context is only 768 character-level tokens. This
-deployment gives CatAI on-demand model hosting and durable conversations; it
-does not magically provide an 8-billion-token transformer context window.
-That requires a different long-context model architecture and training plan.
+The checkpoint's active attention window remains whatever `max_seq_len` was
+recorded during training (for example, 1,024 tokens). The 200k feature is a
+logical conversation-history capacity implemented with chunking and retrieval;
+it does not extend the transformer's positional range or make it attend to all
+200k tokens simultaneously. A genuinely larger active window still requires
+model architecture, positional-encoding, memory, and training changes.
