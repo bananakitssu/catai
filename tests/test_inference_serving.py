@@ -133,6 +133,42 @@ def test_numpy_forward_matches_pytorch_reference() -> None:
     np.testing.assert_allclose(actual, expected, rtol=2e-4, atol=2e-5)
 
 
+def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
+    torch.manual_seed(12)
+    tokenizer = CharTokenizer.default()
+    model = CatAI(
+        vocab_size=tokenizer.vocab_size,
+        max_seq_len=8,
+        d_model=16,
+        n_heads=4,
+        n_layers=2,
+    ).eval()
+    weights = {
+        name: value.detach().cpu().numpy().astype(np.float32, copy=False)
+        for name, value in model.state_dict().items()
+    }
+    metadata = {
+        "max_seq_len": 8,
+        "d_model": 16,
+        "n_heads": 4,
+        "n_layers": 2,
+    }
+    tokens = [4, 18, 31, 42, 8, 2, 17, 23, 11, 9, 15, 6]
+    cached_logits, cache = inference_runtime._forward_cached(
+        weights, metadata, tokens[:8]
+    )
+
+    for token in tokens[8:]:
+        cached_logits, cache = inference_runtime._forward_cached(
+            weights, metadata, [token], cache
+        )
+
+    expected = inference_runtime._forward(weights, metadata, tokens[-8:])
+    np.testing.assert_allclose(cached_logits, expected, rtol=3e-4, atol=3e-5)
+    assert cache["position"] == len(tokens)
+    assert cache["length"] == metadata["max_seq_len"]
+
+
 def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
