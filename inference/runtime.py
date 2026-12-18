@@ -226,11 +226,12 @@ def _fit_messages_to_context_if_needed(
     encode,
     context_length: int,
 ) -> tuple[list[dict[str, str]], list[int]]:
-    """Preserve prepared retrieval results when they already fit the model window."""
+    """Preserve prepared retrieval results and reserve one token for generation."""
+    input_limit = max(1, context_length - 1)
     token_ids = encode(_serialize_messages(messages))
-    if len(token_ids) <= context_length:
+    if len(token_ids) <= input_limit:
         return messages, token_ids
-    return _fit_messages_to_context(messages, encode, context_length)
+    return _fit_messages_to_context(messages, encode, input_limit)
 
 
 _LOCK = threading.RLock()
@@ -847,7 +848,7 @@ def generate_stream(
             encode,
             decode,
             _serialize_messages,
-            context_length,
+            max(1, context_length - 1),
         )
         yield {"event": "progress", "progress": 45}
 
