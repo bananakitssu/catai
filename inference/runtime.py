@@ -14,6 +14,7 @@ import hashlib
 import logging
 import json
 import os
+import queue
 import re
 import tempfile
 import threading
@@ -625,6 +626,7 @@ def _forward_cached(
     model: dict[str, Any],
     tokens: list[int],
     cache: dict[str, Any] | None = None,
+    progress_callback=None,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Run a prompt or incremental token using preallocated per-layer KV buffers."""
     if not tokens:
@@ -706,6 +708,8 @@ def _forward_cached(
         gate = gate / (1.0 + np.exp(-np.clip(gate, -80.0, 80.0)))
         value = norm_x @ weights[prefix + "mlp.w3.weight"].T
         x = x + (gate * value) @ weights[prefix + "mlp.w2.weight"].T
+        if progress_callback is not None:
+            progress_callback(index + 1, n_layers)
 
     cache["position"] = end_position
     cache["length"] = active_len
@@ -814,8 +818,9 @@ def generate_stream(
         _touch_model_locked()
 
     try:
-        # Progress is emitted only for completed inference work. These are
-        # milestones, not a timer-based estimate of how long a stage may take.
+        # Early percentages mark completed setup stages. The prompt prefill
+        # reports finer-grained progress after each transformer layer below;
+        # no timer-based interpolation is used.
         yield {"event": "progress", "progress": 0}
         metadata = loaded["metadata"]
         model_meta = metadata["model"]
@@ -831,7 +836,7 @@ def generate_stream(
             _serialize_messages,
             context_length,
         )
-        yield {"event": "progress", "progress": 35}
+        yield {"event": "progress", "progress": 45}
 
         # Measure each role independently using the same tokenizer and
         # serialization as the actual model input. Role counts include their
@@ -862,7 +867,7 @@ def generate_stream(
 
         after_user_segments = _context_role_token_segments(clean_messages, encode)
         after_user_counts = _trim_context_role_segments(after_user_segments, context_length)
-        yield {"event": "progress", "progress": 65}
+        yield {"event": "progress", "progress": 60}
         context_usage = {
             "limit": context_length,
             "beforeUser": before_user_counts,
@@ -893,13 +898,55 @@ def generate_stream(
             if cache is None:
                 context = (input_tokens + generated)[-context_length:]
                 forward_started = time.perf_counter()
-                logits, cache = _forward_cached(loaded["weights"], model_meta, context)
+                if token_index == 0:
+                    # Run initial prefill in a worker so each completed layer
+                    # can be streamed immediately instead of being buffered
+                    # until the entire NumPy forward pass returns.
+                    updates: queue.Queue = queue.Queue()
+
+                    def run_prefill() -> None:
+                        try:
+                            result = _forward_cached(
+                                loaded["weights"],
+                                model_meta,
+                                context,
+                                progress_callback=lambda completed, total: updates.put(
+                                    ("progress", completed, total)
+                                ),
+                            )
+                            updates.put(("result", result))
+                        except BaseException as error:
+                            updates.put(("error", error))
+
+                    worker = threading.Thread(target=run_prefill, daemon=True)
+                    worker.start()
+                    prefill_progress = 60
+                    try:
+                        while True:
+                            update = updates.get()
+                            if update[0] == "progress":
+                                completed, total = update[1], update[2]
+                                progress = 60 + int(39 * completed / max(1, total))
+                                prefill_progress = max(prefill_progress, min(100, progress))
+                                yield {"event": "progress", "progress": prefill_progress}
+                            elif update[0] == "error":
+                                raise update[1]
+                            else:
+                                logits, cache = update[1]
+                                break
+                    finally:
+                        # Keep the model marked in-use until background prefill
+                        # stops, even if the client disconnects mid-progress.
+                        worker.join()
+                else:
+                    logits, cache = _forward_cached(loaded["weights"], model_meta, context)
                 forward_elapsed = time.perf_counter() - forward_started
                 if token_index == 0:
                     prefill_ms = forward_elapsed * 1000.0
                     # The complete prompt has now passed through the model's
-                    # initial forward pass and its KV cache is ready to decode.
-                    yield {"event": "progress", "progress": 100}
+                    # initial forward pass and its KV cache is ready.
+                    if token_index != 0 or prefill_progress < 100:
+                        yield {"event": "progress", "progress": 100}
                 else:
                     decode_compute_seconds += forward_elapsed
             sample_started = time.perf_counter()

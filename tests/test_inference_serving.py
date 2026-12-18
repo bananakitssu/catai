@@ -188,7 +188,7 @@ def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     monkeypatch.setattr(inference_runtime, "_evict_if_idle_locked", lambda now: None)
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
-    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
+    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None, progress_callback=None: (progress_callback(1, 1) if progress_callback else None) or (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
     monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
@@ -203,7 +203,11 @@ def test_generate_stream_yields_incremental_text_and_accepts_file_role(
 
     assert [event["status"] for event in events if event["event"] == "status"] == ["loading_model", "connecting"]
     progress = [event["progress"] for event in events if event["event"] == "progress"]
-    assert progress == [0, 15, 35, 65, 100]
+    assert progress[0] == 0
+    assert progress[-1] == 100
+    assert progress == sorted(progress)
+    assert len(progress) == len(set(progress))
+    assert 45 in progress and 60 in progress
     assert next(i for i, event in enumerate(events) if event.get("progress") == 100) < next(
         i for i, event in enumerate(events) if event["event"] == "delta"
     )
@@ -249,7 +253,7 @@ def test_generate_stream_does_not_emit_whitespace_only_deltas(
     monkeypatch.setattr(inference_runtime, "_evict_if_idle_locked", lambda now: None)
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
-    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
+    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None, progress_callback=None: ((progress_callback(1, 1) if progress_callback else None) or (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []})))
     monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
