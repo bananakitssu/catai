@@ -776,9 +776,15 @@ def _generation_token_budget(
     prompt_token_count: int,
     requested_tokens: int,
 ) -> int:
-    """Bound output so prompt plus generated tokens never exceed model context."""
-    available = max(0, int(context_length) - int(prompt_token_count))
-    return min(max(0, int(requested_tokens)), available)
+    """Allow generation to continue beyond one window using the rolling KV cache.
+
+    The prompt must fit in the initial window, but generated tokens do not
+    consume a permanent share of that window: _forward_cached evicts the
+    oldest cached keys/values as new tokens arrive.
+    """
+    if int(prompt_token_count) >= int(context_length):
+        return 0
+    return max(0, int(requested_tokens))
 
 
 def generate_stream(
