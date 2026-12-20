@@ -158,6 +158,7 @@ def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
     cached_logits, cache = inference_runtime._forward_cached(
         weights, metadata, tokens[:8]
     )
+    rotary_frequencies = metadata["_rotary_inv_freq"]
 
     for token in tokens[8:]:
         cached_logits, cache = inference_runtime._forward_cached(
@@ -168,6 +169,7 @@ def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
     np.testing.assert_allclose(cached_logits, expected, rtol=3e-4, atol=3e-5)
     assert cache["position"] == len(tokens)
     assert cache["length"] == metadata["max_seq_len"]
+    assert metadata["_rotary_inv_freq"] is rotary_frequencies
 
 
 def test_cached_forward_keeps_pinned_system_prefix_when_window_slides() -> None:

@@ -676,13 +676,18 @@ def _forward_cached(
     end_position = past_position + seq_len
     x = weights["token_embedding.weight"][np.asarray(tokens, dtype=np.int64)]
 
-    inv_freq = 1.0 / (10000.0 ** (np.arange(0, head_dim, 2, dtype=np.float32) / head_dim))
+    inv_freq = model.get("_rotary_inv_freq")
+    if inv_freq is None:
+        inv_freq = 1.0 / (10000.0 ** (np.arange(0, head_dim, 2, dtype=np.float32) / head_dim))
+        model["_rotary_inv_freq"] = inv_freq
     positions = np.arange(past_position, end_position, dtype=np.float32)
     freqs = np.outer(positions, inv_freq)
     angles = np.concatenate((freqs, freqs), axis=-1)
     cos = np.cos(angles)[None, :, :].astype(np.float32, copy=False)
     sin = np.sin(angles)[None, :, :].astype(np.float32, copy=False)
-    causal_mask = (
+    # Single-token decoding can attend to every retained key, so it needs
+    # no causal mask allocation or masking pass.
+    causal_mask = None if seq_len == 1 else (
         np.arange(active_len)[None, :]
         > (retained_past_len + np.arange(seq_len)[:, None])
     )
@@ -716,7 +721,8 @@ def _forward_cached(
         active_values = values[:, :active_len, :]
 
         scores = (q @ active_keys.transpose(0, 2, 1)) * (head_dim ** -0.5)
-        scores = np.where(causal_mask[None, :, :], -1.0e30, scores)
+        if causal_mask is not None:
+            scores = np.where(causal_mask[None, :, :], -1.0e30, scores)
         scores -= np.max(scores, axis=-1, keepdims=True)
         attention = np.exp(scores)
         attention /= np.sum(attention, axis=-1, keepdims=True)
@@ -863,7 +869,16 @@ def generate_stream(
         model_meta = metadata["model"]
         context_length = int(model_meta["max_seq_len"])
         tokenize_started = time.perf_counter()
-        encode, decode, eos = _tokenizer_from_metadata(metadata)
+        # The vocabulary lookup and BPE merge-rank table are immutable for a
+        # loaded model. Build them once per warm function instance, not per request.
+        tokenizer_bundle = loaded.get("_tokenizer")
+        if tokenizer_bundle is None:
+            with _LOCK:
+                tokenizer_bundle = loaded.get("_tokenizer")
+                if tokenizer_bundle is None:
+                    tokenizer_bundle = _tokenizer_from_metadata(metadata)
+                    loaded["_tokenizer"] = tokenizer_bundle
+        encode, decode, eos = tokenizer_bundle
         yield {"event": "progress", "progress": 15}
         clean_messages = _ensure_default_system_message(clean_messages)
         clean_messages, logical_context = prepare_context(
