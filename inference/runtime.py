@@ -949,10 +949,11 @@ def generate_stream(
                     # until the entire NumPy forward pass returns.
                     updates: queue.Queue = queue.Queue()
 
+                    system_prefix = f"<|system|>\n{clean_messages[0]['content']}\n"
+                    pinned_prefix_tokens = len(encode(system_prefix))
+
                     def run_prefill() -> None:
                         try:
-                            system_prefix = f"<|system|>\n{clean_messages[0]['content']}\n"
-                            pinned_prefix_tokens = len(encode(system_prefix))
                             result = _forward_cached(
                                 loaded["weights"],
                                 model_meta,
