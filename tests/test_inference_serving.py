@@ -170,6 +170,45 @@ def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
     assert cache["length"] == metadata["max_seq_len"]
 
 
+def test_cached_forward_keeps_pinned_system_prefix_when_window_slides() -> None:
+    torch.manual_seed(18)
+    tokenizer = CharTokenizer.default()
+    model = CatAI(
+        vocab_size=tokenizer.vocab_size,
+        max_seq_len=8,
+        d_model=16,
+        n_heads=4,
+        n_layers=1,
+    ).eval()
+    weights = {
+        name: value.detach().cpu().numpy().astype(np.float32, copy=False)
+        for name, value in model.state_dict().items()
+    }
+    metadata = {
+        "max_seq_len": 8,
+        "d_model": 16,
+        "n_heads": 4,
+        "n_layers": 1,
+    }
+    tokens = [4, 18, 31, 42, 8, 2, 17, 23, 11, 9, 15, 6]
+    _, cache = inference_runtime._forward_cached(
+        weights, metadata, tokens[:8], pinned_prefix_tokens=2
+    )
+    pinned_keys = cache["layers"][0][0][:, :2, :].copy()
+    pinned_values = cache["layers"][0][1][:, :2, :].copy()
+
+    for token in tokens[8:]:
+        _, cache = inference_runtime._forward_cached(
+            weights, metadata, [token], cache
+        )
+
+    np.testing.assert_array_equal(cache["layers"][0][0][:, :2, :], pinned_keys)
+    np.testing.assert_array_equal(cache["layers"][0][1][:, :2, :], pinned_values)
+    assert cache["pinned_length"] == 2
+    assert cache["length"] == metadata["max_seq_len"]
+    assert cache["position"] == len(tokens)
+
+
 def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -603,13 +642,14 @@ def test_runtime_sampler_blocks_repeated_ngrams_when_enabled() -> None:
     ("context_length", "prompt_tokens", "requested_tokens", "expected"),
     [
         (768, 200, 100, 100),
-        (768, 700, 200_000, 68),
+        (768, 700, 200_000, 200_000),
+        (768, 767, 200_000, 200_000),
         (768, 768, 200_000, 0),
         (768, 900, 200_000, 0),
         (768, 200, 2, 2),
     ],
 )
-def test_generation_token_budget_stays_inside_active_context(
+def test_generation_token_budget_uses_rolling_context_windows(
     context_length: int,
     prompt_tokens: int,
     requested_tokens: int,
@@ -618,6 +658,60 @@ def test_generation_token_budget_stays_inside_active_context(
     assert inference_runtime._generation_token_budget(
         context_length, prompt_tokens, requested_tokens
     ) == expected
+
+
+def test_generate_stream_continues_after_rolling_window_fills(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tokenizer = CharTokenizer.default()
+    vocabulary = list(tokenizer.vocabulary)
+    token_id = vocabulary.index("x")
+    generated_tokens = iter([token_id] * 140)
+    loaded = {
+        "weights": {},
+        "metadata": {
+            "model": {"max_seq_len": 128, "d_model": 16, "n_heads": 4, "n_layers": 1},
+            "tokenizer": {"type": "char", "vocabulary": vocabulary},
+        },
+        "sha256": "d" * 64,
+    }
+    cache_lengths: list[int] = []
+
+    def fake_forward_cached(weights, model, tokens, cache=None, progress_callback=None):
+        if cache is None:
+            position = len(tokens)
+            length = min(len(tokens), model["max_seq_len"])
+        else:
+            position = cache["position"] + len(tokens)
+            length = min(model["max_seq_len"], cache["length"] + len(tokens))
+        next_cache = {"position": position, "length": length, "layers": []}
+        cache_lengths.append(length)
+        if progress_callback is not None:
+            progress_callback(1, 1)
+        return np.zeros(len(vocabulary), dtype=np.float32), next_cache
+
+    monkeypatch.setattr(inference_runtime, "_MODEL", None)
+    monkeypatch.setattr(inference_runtime, "_evict_if_idle_locked", lambda now: None)
+    monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
+    monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
+    monkeypatch.setattr(inference_runtime, "_ensure_default_system_message", lambda messages: messages)
+    monkeypatch.setattr(inference_runtime, "_forward_cached", fake_forward_cached)
+    monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
+
+    events = list(inference_runtime.generate_stream(
+        [
+            {"role": "system", "content": "Be helpful."},
+            {"role": "user", "content": "Say x repeatedly."},
+        ],
+        max_new_tokens=140,
+        chunk_tokens=16,
+    ))
+
+    done = events[-1]
+    assert done["event"] == "done"
+    assert done["tokens_out"] == 140
+    assert done["generation_limit"] == 140
+    assert max(cache_lengths) == 128
 
 
 def test_inference_allows_200k_generation_limit_and_rejects_values_above_it() -> None:
