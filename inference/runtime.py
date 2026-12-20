@@ -656,7 +656,9 @@ def _forward_cached(
         }
     past_position = int(cache["position"])
     past_len = int(cache["length"])
-    pinned_len = int(cache.get("pinned_length", 0))
+    # During the initial prefill, the pinned prefix is part of the incoming
+    # tokens rather than the already-populated cache.
+    pinned_len = min(int(cache.get("pinned_length", 0)), past_len)
     seq_len = len(tokens)
     if seq_len > max_seq_len:
         raise ValueError("KV cache input exceeds the active context window")
