@@ -660,7 +660,7 @@ def _forward_cached(
     seq_len = len(tokens)
     if seq_len > max_seq_len:
         raise ValueError("KV cache input exceeds the active context window")
-    if pinned_len > past_len:
+    if past_position > 0 and pinned_len > past_len:
         raise ValueError("Pinned KV prefix exceeds the populated cache")
 
     # Keep the initial system prefix resident while rolling only the older
