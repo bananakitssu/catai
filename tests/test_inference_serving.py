@@ -170,6 +170,45 @@ def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
     assert cache["length"] == metadata["max_seq_len"]
 
 
+def test_cached_forward_keeps_pinned_system_prefix_when_window_slides() -> None:
+    torch.manual_seed(18)
+    tokenizer = CharTokenizer.default()
+    model = CatAI(
+        vocab_size=tokenizer.vocab_size,
+        max_seq_len=8,
+        d_model=16,
+        n_heads=4,
+        n_layers=1,
+    ).eval()
+    weights = {
+        name: value.detach().cpu().numpy().astype(np.float32, copy=False)
+        for name, value in model.state_dict().items()
+    }
+    metadata = {
+        "max_seq_len": 8,
+        "d_model": 16,
+        "n_heads": 4,
+        "n_layers": 1,
+    }
+    tokens = [4, 18, 31, 42, 8, 2, 17, 23, 11, 9, 15, 6]
+    _, cache = inference_runtime._forward_cached(
+        weights, metadata, tokens[:8], pinned_prefix_tokens=2
+    )
+    pinned_keys = cache["layers"][0][0][:, :2, :].copy()
+    pinned_values = cache["layers"][0][1][:, :2, :].copy()
+
+    for token in tokens[8:]:
+        _, cache = inference_runtime._forward_cached(
+            weights, metadata, [token], cache
+        )
+
+    np.testing.assert_array_equal(cache["layers"][0][0][:, :2, :], pinned_keys)
+    np.testing.assert_array_equal(cache["layers"][0][1][:, :2, :], pinned_values)
+    assert cache["pinned_length"] == 2
+    assert cache["length"] == metadata["max_seq_len"]
+    assert cache["position"] == len(tokens)
+
+
 def test_generate_stream_yields_incremental_text_and_accepts_file_role(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
