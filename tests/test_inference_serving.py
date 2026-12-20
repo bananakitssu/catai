@@ -621,6 +621,60 @@ def test_generation_token_budget_uses_rolling_context_windows(
     ) == expected
 
 
+def test_generate_stream_continues_after_rolling_window_fills(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tokenizer = CharTokenizer.default()
+    vocabulary = list(tokenizer.vocabulary)
+    token_id = vocabulary.index("x")
+    generated_tokens = iter([token_id] * 140)
+    loaded = {
+        "weights": {},
+        "metadata": {
+            "model": {"max_seq_len": 128, "d_model": 16, "n_heads": 4, "n_layers": 1},
+            "tokenizer": {"type": "char", "vocabulary": vocabulary},
+        },
+        "sha256": "d" * 64,
+    }
+    cache_lengths: list[int] = []
+
+    def fake_forward_cached(weights, model, tokens, cache=None, progress_callback=None):
+        if cache is None:
+            position = len(tokens)
+            length = min(len(tokens), model["max_seq_len"])
+        else:
+            position = cache["position"] + len(tokens)
+            length = min(model["max_seq_len"], cache["length"] + len(tokens))
+        next_cache = {"position": position, "length": length, "layers": []}
+        cache_lengths.append(length)
+        if progress_callback is not None:
+            progress_callback(1, 1)
+        return np.zeros(len(vocabulary), dtype=np.float32), next_cache
+
+    monkeypatch.setattr(inference_runtime, "_MODEL", None)
+    monkeypatch.setattr(inference_runtime, "_evict_if_idle_locked", lambda now: None)
+    monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
+    monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
+    monkeypatch.setattr(inference_runtime, "_ensure_default_system_message", lambda messages: messages)
+    monkeypatch.setattr(inference_runtime, "_forward_cached", fake_forward_cached)
+    monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
+
+    events = list(inference_runtime.generate_stream(
+        [
+            {"role": "system", "content": "Be helpful."},
+            {"role": "user", "content": "Say x repeatedly."},
+        ],
+        max_new_tokens=140,
+        chunk_tokens=16,
+    ))
+
+    done = events[-1]
+    assert done["event"] == "done"
+    assert done["tokens_out"] == 140
+    assert done["generation_limit"] == 140
+    assert max(cache_lengths) == 128
+
+
 def test_inference_allows_200k_generation_limit_and_rejects_values_above_it() -> None:
     assert inference_runtime.MAX_NEW_TOKENS == 200_000
 
