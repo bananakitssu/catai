@@ -631,8 +631,9 @@ def _forward_cached(
     tokens: list[int],
     cache: dict[str, Any] | None = None,
     progress_callback=None,
+    pinned_prefix_tokens: int = 0,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    """Run a prompt or incremental token using preallocated per-layer KV buffers."""
+    """Run incremental decoding while keeping an optional prompt prefix pinned."""
     if not tokens:
         raise ValueError("cached forward requires at least one token")
     d_model = int(model["d_model"])
@@ -641,24 +642,34 @@ def _forward_cached(
     head_dim = d_model // n_heads
     max_seq_len = int(model["max_seq_len"])
     if cache is None:
+        pinned_prefix_tokens = max(0, int(pinned_prefix_tokens))
+        if pinned_prefix_tokens >= max_seq_len:
+            raise ValueError("Pinned KV prefix must leave room for a rolling context window")
         cache = {
             # "position" is the absolute RoPE position; "length" is the number
             # of currently retained tokens in the rolling attention window.
             "position": 0,
             "length": 0,
+            "pinned_length": pinned_prefix_tokens,
             "max_seq_len": max_seq_len,
             "layers": [None] * n_layers,
         }
     past_position = int(cache["position"])
     past_len = int(cache["length"])
+    pinned_len = int(cache.get("pinned_length", 0))
     seq_len = len(tokens)
     if seq_len > max_seq_len:
         raise ValueError("KV cache input exceeds the active context window")
+    if pinned_len > past_len:
+        raise ValueError("Pinned KV prefix exceeds the populated cache")
 
-    # Keep decoding incremental after the window fills. Evict only the oldest
-    # cached keys/values, while absolute RoPE positions continue increasing.
-    overflow = max(0, past_len + seq_len - max_seq_len)
-    retained_past_len = past_len - overflow
+    # Keep the initial system prefix resident while rolling only the older
+    # conversation/generated tokens out of the remaining attention capacity.
+    rolling_capacity = max_seq_len - pinned_len
+    rolling_past_len = past_len - pinned_len
+    overflow = max(0, rolling_past_len + seq_len - rolling_capacity)
+    retained_rolling_len = rolling_past_len - overflow
+    retained_past_len = pinned_len + retained_rolling_len
     active_len = retained_past_len + seq_len
     end_position = past_position + seq_len
     x = weights["token_embedding.weight"][np.asarray(tokens, dtype=np.int64)]
@@ -691,8 +702,12 @@ def _forward_cached(
         else:
             keys, values = layer_cache
         if overflow:
-            keys[:, :retained_past_len, :] = keys[:, overflow:past_len, :]
-            values[:, :retained_past_len, :] = values[:, overflow:past_len, :]
+            keys[:, pinned_len:retained_past_len, :] = keys[
+                :, pinned_len + overflow:past_len, :
+            ]
+            values[:, pinned_len:retained_past_len, :] = values[
+                :, pinned_len + overflow:past_len, :
+            ]
         keys[:, retained_past_len:active_len, :] = current_k
         values[:, retained_past_len:active_len, :] = current_v
         active_keys = keys[:, :active_len, :]
@@ -934,6 +949,8 @@ def generate_stream(
 
                     def run_prefill() -> None:
                         try:
+                            system_prefix = f"<|system|>\\n{clean_messages[0]['content']}\\n"
+                            pinned_prefix_tokens = len(encode(system_prefix))
                             result = _forward_cached(
                                 loaded["weights"],
                                 model_meta,
@@ -941,6 +958,7 @@ def generate_stream(
                                 progress_callback=lambda completed, total: updates.put(
                                     ("progress", completed, total)
                                 ),
+                                pinned_prefix_tokens=pinned_prefix_tokens,
                             )
                             updates.put(("result", result))
                         except BaseException as error:
