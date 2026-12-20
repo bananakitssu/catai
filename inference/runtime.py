@@ -958,7 +958,6 @@ def generate_stream(
                                 progress_callback=lambda completed, total: updates.put(
                                     ("progress", completed, total)
                                 ),
-                                pinned_prefix_tokens=pinned_prefix_tokens,
                             )
                             updates.put(("result", result))
                         except BaseException as error:
@@ -979,6 +978,7 @@ def generate_stream(
                                 raise update[1]
                             else:
                                 logits, cache = update[1]
+                                cache["pinned_length"] = pinned_prefix_tokens
                                 break
                     finally:
                         # Keep the model marked in-use until background prefill
