@@ -603,13 +603,14 @@ def test_runtime_sampler_blocks_repeated_ngrams_when_enabled() -> None:
     ("context_length", "prompt_tokens", "requested_tokens", "expected"),
     [
         (768, 200, 100, 100),
-        (768, 700, 200_000, 68),
+        (768, 700, 200_000, 200_000),
+        (768, 767, 200_000, 200_000),
         (768, 768, 200_000, 0),
         (768, 900, 200_000, 0),
         (768, 200, 2, 2),
     ],
 )
-def test_generation_token_budget_stays_inside_active_context(
+def test_generation_token_budget_uses_rolling_context_windows(
     context_length: int,
     prompt_tokens: int,
     requested_tokens: int,
