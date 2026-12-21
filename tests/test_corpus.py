@@ -165,7 +165,7 @@ def test_token_budget_extends_through_the_document_eos(tmp_path):
     first_document = "A" * 20
     second_document = "B" * 30
     path.write_text(
-        first_document + EOS_TOKEN + "\\n" + second_document + EOS_TOKEN,
+        first_document + EOS_TOKEN + "\n" + second_document + EOS_TOKEN,
         encoding="utf-8",
     )
 
