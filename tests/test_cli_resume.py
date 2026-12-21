@@ -67,7 +67,7 @@ def test_base_training_can_resume_from_a_mid_epoch_checkpoint(tmp_path: Path, mo
 
 def test_resume_fraction_applies_to_the_full_multi_epoch_run(tmp_path: Path) -> None:
     corpus = tmp_path / "corpus.txt"
-    corpus.write_text("a small cat learns to talk. " * 100, encoding="utf-8")
+    corpus.write_text(("a small cat learns to talk. " * 10 + EOS_TOKEN + "\n") * 20, encoding="utf-8")
     recovery = tmp_path / "multi-epoch-recovery.pt"
     checkpoint = tmp_path / "multi-epoch.pt"
 
