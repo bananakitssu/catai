@@ -68,8 +68,8 @@ def test_chat_token_stream_masks_non_assistant_tokens():
     assert all(not enabled for enabled in mask[:10])
 
 
-@pytest.mark.parametrize("role", sorted(ASSISTANT_OUTPUT_ROLES))
-def test_chat_token_stream_trains_extended_assistant_roles(role):
+@pytest.mark.parametrize("role", ["assistant", "tool_call:assistant", "mcp_tool_call:assistant"])
+def test_chat_token_stream_trains_native_assistant_roles(role):
     tokenizer = CharTokenizer.default()
     tokens, mask = chat_token_stream(
         [
@@ -467,7 +467,11 @@ def test_sft_dataset_excludes_foreign_named_assistant_transcripts():
     assert dataset.skipped_foreign_assistant_examples == 1
 
 
-def test_sft_token_stream_rejects_foreign_named_assistants():
+@pytest.mark.parametrize(
+    "role",
+    ["assistant:Gemini", "assistant:Claude", "assistant:ChatGPT", "assistant:Qwen", "assistant:DeepSeek"],
+)
+def test_sft_token_stream_rejects_foreign_named_assistants(role):
     import pytest
 
     from catai.sft import chat_token_stream
@@ -476,5 +480,5 @@ def test_sft_token_stream_rejects_foreign_named_assistants():
     with pytest.raises(ValueError, match="other named AI assistants"):
         chat_token_stream([
             {"role": "user", "content": "Hello."},
-            {"role": "assistant:Claude", "content": "I am Claude."},
+            {"role": role, "content": "Foreign model output."},
         ], CharTokenizer.default())
