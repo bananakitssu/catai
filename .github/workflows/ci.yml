@@ -35,18 +35,18 @@ on:
         required: true
         default: "1024"
       max_tokens:
-        description: "Base pretraining token budget; default is 850M tokens for base"
+        description: "Pretraining token budget; default is 200M tokens for small"
         required: false
-        default: "850000000"
+        default: "200000000"
       model_size:
-        description: "Hosted CI supports tiny, small, and base. Use the CLI for medium."
+        description: "Hosted CI supports tiny, small, and base. Small is the default; use the CLI for medium."
         type: choice
         options:
           - tiny
           - small
           - base
         required: true
-        default: base
+        default: small
       publish_model:
         description: "Publish this experiment to the live B2 model manifest"
         type: boolean
@@ -109,8 +109,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           SFT_EPOCHS: ${{ inputs.sft_epochs || '1' }}
           CHAT_EXAMPLES: ${{ inputs.chat_examples || '10000' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
           TRAINING_MODE: ${{ inputs.training_mode || 'full' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
@@ -380,7 +380,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -405,8 +405,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           # At 1024 context, reduce batch size to keep the attention activation
           # footprint near the previous 16 x 512 configuration.
@@ -463,7 +463,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -480,8 +480,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -537,7 +537,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -554,8 +554,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -611,7 +611,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -628,8 +628,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -685,7 +685,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -702,8 +702,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -759,7 +759,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -776,8 +776,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -833,7 +833,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -850,8 +850,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -907,7 +907,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -924,8 +924,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -981,7 +981,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -998,8 +998,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1055,7 +1055,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1072,8 +1072,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1129,7 +1129,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1146,8 +1146,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1203,7 +1203,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1220,8 +1220,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1277,7 +1277,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1294,8 +1294,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1351,7 +1351,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1368,8 +1368,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1425,7 +1425,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1442,8 +1442,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1499,7 +1499,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1516,8 +1516,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1573,7 +1573,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1590,8 +1590,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1647,7 +1647,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1664,8 +1664,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1721,7 +1721,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1738,8 +1738,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1795,7 +1795,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1812,8 +1812,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1869,7 +1869,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1886,8 +1886,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -1943,7 +1943,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -1960,8 +1960,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2017,7 +2017,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2034,8 +2034,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2091,7 +2091,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2108,8 +2108,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2165,7 +2165,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2182,8 +2182,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2239,7 +2239,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2256,8 +2256,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2313,7 +2313,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2330,8 +2330,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2387,7 +2387,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2404,8 +2404,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2461,7 +2461,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2478,8 +2478,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2535,7 +2535,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2552,8 +2552,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2609,7 +2609,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2626,8 +2626,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2683,7 +2683,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2700,8 +2700,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2757,7 +2757,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2774,8 +2774,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2831,7 +2831,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2848,8 +2848,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2905,7 +2905,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2922,8 +2922,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -2979,7 +2979,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -2996,8 +2996,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3053,7 +3053,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3070,8 +3070,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3127,7 +3127,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3144,8 +3144,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3201,7 +3201,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3218,8 +3218,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3275,7 +3275,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3292,8 +3292,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3349,7 +3349,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3366,8 +3366,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3423,7 +3423,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3440,8 +3440,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3497,7 +3497,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3514,8 +3514,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3571,7 +3571,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3588,8 +3588,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3645,7 +3645,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3662,8 +3662,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3719,7 +3719,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3736,8 +3736,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3793,7 +3793,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3810,8 +3810,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3867,7 +3867,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3884,8 +3884,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -3941,7 +3941,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -3958,8 +3958,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4015,7 +4015,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4032,8 +4032,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4089,7 +4089,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4106,8 +4106,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4163,7 +4163,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4180,8 +4180,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4237,7 +4237,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4254,8 +4254,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4311,7 +4311,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4328,8 +4328,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4385,7 +4385,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4402,8 +4402,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4459,7 +4459,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4476,8 +4476,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4533,7 +4533,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4550,8 +4550,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4607,7 +4607,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4624,8 +4624,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4681,7 +4681,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4698,8 +4698,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4755,7 +4755,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4772,8 +4772,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4829,7 +4829,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4846,8 +4846,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4903,7 +4903,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4920,8 +4920,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -4977,7 +4977,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -4994,8 +4994,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5051,7 +5051,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5068,8 +5068,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5125,7 +5125,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5142,8 +5142,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5199,7 +5199,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5216,8 +5216,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5273,7 +5273,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5290,8 +5290,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5347,7 +5347,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5364,8 +5364,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5421,7 +5421,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5438,8 +5438,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5495,7 +5495,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5512,8 +5512,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5569,7 +5569,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5586,8 +5586,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5643,7 +5643,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5660,8 +5660,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5717,7 +5717,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5734,8 +5734,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5791,7 +5791,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5808,8 +5808,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5865,7 +5865,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5882,8 +5882,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -5939,7 +5939,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -5956,8 +5956,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6013,7 +6013,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6030,8 +6030,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6087,7 +6087,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6104,8 +6104,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6161,7 +6161,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6178,8 +6178,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6235,7 +6235,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6252,8 +6252,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6309,7 +6309,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6326,8 +6326,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6383,7 +6383,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6400,8 +6400,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6457,7 +6457,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6474,8 +6474,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6531,7 +6531,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6548,8 +6548,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6605,7 +6605,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6622,8 +6622,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6679,7 +6679,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6696,8 +6696,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6753,7 +6753,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6770,8 +6770,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6827,7 +6827,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6844,8 +6844,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6901,7 +6901,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6918,8 +6918,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -6975,7 +6975,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -6992,8 +6992,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7049,7 +7049,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7066,8 +7066,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7123,7 +7123,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7140,8 +7140,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7197,7 +7197,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7214,8 +7214,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7271,7 +7271,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7288,8 +7288,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7345,7 +7345,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7362,8 +7362,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7419,7 +7419,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7436,8 +7436,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7493,7 +7493,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7510,8 +7510,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7567,7 +7567,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7584,8 +7584,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7641,7 +7641,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7658,8 +7658,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7715,7 +7715,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7732,8 +7732,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7789,7 +7789,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7806,8 +7806,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7863,7 +7863,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7880,8 +7880,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -7937,7 +7937,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -7954,8 +7954,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8011,7 +8011,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8028,8 +8028,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8085,7 +8085,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8102,8 +8102,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8159,7 +8159,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8176,8 +8176,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8233,7 +8233,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8250,8 +8250,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8307,7 +8307,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8324,8 +8324,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8381,7 +8381,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8398,8 +8398,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8455,7 +8455,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8472,8 +8472,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8529,7 +8529,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8546,8 +8546,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8603,7 +8603,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8620,8 +8620,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8677,7 +8677,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8694,8 +8694,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8751,7 +8751,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8768,8 +8768,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8825,7 +8825,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8842,8 +8842,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8899,7 +8899,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8916,8 +8916,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -8973,7 +8973,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -8990,8 +8990,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9047,7 +9047,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9064,8 +9064,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9121,7 +9121,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9138,8 +9138,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9195,7 +9195,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9212,8 +9212,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9269,7 +9269,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9286,8 +9286,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9343,7 +9343,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9360,8 +9360,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9417,7 +9417,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9434,8 +9434,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9491,7 +9491,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9508,8 +9508,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9565,7 +9565,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9582,8 +9582,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9639,7 +9639,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9656,8 +9656,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9713,7 +9713,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9730,8 +9730,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
@@ -9787,7 +9787,7 @@ jobs:
           key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        run: python data/download_corpus.py --output data/corpus.txt --target-chars 1400000000 --fineweb-edu-chars 210000000 --cosmopedia-chars 140000000 --common-corpus-chars 140000000 --common-corpus-max-documents 7000
+        run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
       - name: Save corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -9804,8 +9804,8 @@ jobs:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
-          MAX_TOKENS: ${{ inputs.max_tokens || '850000000' }}
-          MODEL_SIZE: ${{ inputs.model_size || 'base' }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
+          MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
             BASE_BATCH_SIZE=4
