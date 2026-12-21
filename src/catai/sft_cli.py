@@ -546,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
     stale_epochs = 0
     total_steps = 0
     resume_epoch_loss = 0.0
-    resume_epoch_batches = 0
+    resume_epoch_tokens = 0
     start_epoch = 0
     resume_batch = 0
     elapsed_before_run = 0.0
@@ -599,7 +599,7 @@ def main(argv: list[str] | None = None) -> int:
         if elapsed_before_run < 0:
             raise ValueError("resume sanity check failed: elapsed training time is negative")
         resume_epoch_loss = float(resume_state.get("current_epoch_loss", 0.0))
-        resume_epoch_batches = int(resume_state.get("current_epoch_batches", 0))
+        resume_epoch_tokens = int(resume_state.get("current_epoch_tokens", 0))
         rng_state = resume_state.get("torch_rng_state")
         if rng_state is not None:
             torch.set_rng_state(rng_state)
@@ -649,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
             "total_steps": total_steps,
             "base_step": base_step,
             "current_epoch_loss": float(resume_epoch_loss.detach()) if isinstance(resume_epoch_loss, torch.Tensor) else resume_epoch_loss,
-            "current_epoch_batches": resume_epoch_batches,
+            "current_epoch_tokens": resume_epoch_tokens,
             "elapsed_training_seconds": elapsed_before_run + max(time.perf_counter() - started_at, 0.0),
             "batch_size": args.batch_size,
             "seed": args.seed,
@@ -694,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
         if not batches_for_epoch:
             raise ValueError("training dataset produced no batches")
         total_loss = resume_epoch_loss if epoch == start_epoch else 0.0
-        batches = resume_epoch_batches if epoch == start_epoch else 0
+        epoch_tokens = resume_epoch_tokens if epoch == start_epoch else 0
         first_batch = resume_batch if epoch == start_epoch else 0
         print(f"epoch {epoch + 1}/{args.epochs}", flush=True)
         if first_batch and saved_next_batch_hash:
@@ -721,14 +721,16 @@ def main(argv: list[str] | None = None) -> int:
             }
             batch_input_ids = batch["input_ids"].to(device)
             batch_labels = batch["labels"].to(device)
-            total_loss += sft_train_step(
+            batch_loss = sft_train_step(
                 model, optimizer, batch_input_ids, batch_labels, grad_clip=args.grad_clip,
                 precision=args.precision, return_loss_tensor=True,
             )
-            batches += 1
+            target_tokens = int(batch_labels.ne(IGNORE_INDEX).sum().item())
+            total_loss += batch_loss * target_tokens
+            epoch_tokens += target_tokens
             total_steps += 1
             resume_epoch_loss = total_loss
-            resume_epoch_batches = batches
+            resume_epoch_tokens = epoch_tokens
             completed_batch = batch_offset + 1
             if completed_batch % args.checkpoint_every_batches == 0:
                 save_recovery(epoch, completed_batch, epoch_indices)
@@ -739,13 +741,13 @@ def main(argv: list[str] | None = None) -> int:
                 eta = remaining * elapsed / max(completed_total - start_epoch * total_batches, 1)
                 print(
                     f"  batch {completed_batch}/{len(batches_for_epoch)} "
-                    f"loss={(float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / max(batches, 1):.4f} ETA={eta:.0f}s",
+                    f"loss={(float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / max(epoch_tokens, 1):.4f} ETA={eta:.0f}s",
                     flush=True,
                 )
-        if batches == 0 and first_batch == 0:
-            raise ValueError("training dataset produced no batches")
-        if batches:
-            epoch_loss = (float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / batches
+        if epoch_tokens == 0 and first_batch == 0:
+            raise ValueError("training dataset produced no assistant target tokens")
+        if epoch_tokens:
+            epoch_loss = (float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / epoch_tokens
             if len(losses) < epoch + 1:
                 losses.append(epoch_loss)
             else:
@@ -775,7 +777,7 @@ def main(argv: list[str] | None = None) -> int:
         resume_batch = 0
         saved_epoch_indices = None
         resume_epoch_loss = 0.0
-        resume_epoch_batches = 0
+        resume_epoch_tokens = 0
         save_recovery(epoch + 1, 0, [])
 
 
