@@ -435,3 +435,42 @@ def test_sft_train_step_can_return_detached_loss_tensor():
     assert isinstance(loss, torch.Tensor)
     assert not loss.requires_grad
     assert loss.item() > 0
+
+
+def test_sft_dataset_excludes_foreign_named_assistant_transcripts():
+    from catai.sft import ChatSupervisedDataset
+    from catai.tokenizer import CharTokenizer
+
+    examples = [
+        [
+            {"role": "system", "content": "System."},
+            {"role": "user", "content": "Hello."},
+            {"role": "assistant:Gemini", "content": "I am Gemini."},
+            {"role": "assistant", "content": "I am CatAI."},
+        ],
+        [
+            {"role": "system", "content": "System."},
+            {"role": "user", "content": "What is 2 + 2?"},
+            {"role": "assistant", "content": "4"},
+        ],
+    ]
+
+    dataset = ChatSupervisedDataset(
+        examples, CharTokenizer.default(), sequence_length=128
+    )
+
+    assert len(dataset) == 1
+    assert dataset.skipped_foreign_assistant_examples == 1
+
+
+def test_sft_token_stream_rejects_foreign_named_assistants():
+    import pytest
+
+    from catai.sft import chat_token_stream
+    from catai.tokenizer import CharTokenizer
+
+    with pytest.raises(ValueError, match="other named AI assistants"):
+        chat_token_stream([
+            {"role": "user", "content": "Hello."},
+            {"role": "assistant:Claude", "content": "I am Claude."},
+        ], CharTokenizer.default())
