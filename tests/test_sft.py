@@ -320,15 +320,18 @@ def test_chat_dataset_preserves_state_system_prompt_when_truncated():
     tokenizer = CharTokenizer.default()
     messages = [
         state_system_message(DEFAULT_STATE),
+        {"role": "user", "content": "Old question. " * 100},
+        {"role": "assistant", "content": "Old answer. " * 100},
         {"role": "user", "content": "Hello"},
         {"role": "assistant", "content": "Hiii! :3"},
     ]
     dataset = ChatSupervisedDataset(
         [messages],
         tokenizer,
-        sequence_length=1024,
+        sequence_length=768,
     )
 
+    assert dataset.compacted_examples == 1
     sample = dataset[0]
     expected_prefix = tokenizer.encode(
         "<|system|>\n" + state_system_message(DEFAULT_STATE)["content"] + "\n"
