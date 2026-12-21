@@ -567,7 +567,12 @@ def _rotate_half(values: np.ndarray) -> np.ndarray:
     return np.concatenate((-values[..., half:], values[..., :half]), axis=-1)
 
 
-def _forward(weights: dict[str, np.ndarray], model: dict[str, Any], tokens: list[int]) -> np.ndarray:
+def _forward(
+    weights: dict[str, np.ndarray],
+    model: dict[str, Any],
+    tokens: list[int],
+    sliding_window: int | None = None,
+) -> np.ndarray:
     d_model = int(model["d_model"])
     n_heads = int(model["n_heads"])
     n_layers = int(model["n_layers"])
@@ -580,7 +585,15 @@ def _forward(weights: dict[str, np.ndarray], model: dict[str, Any], tokens: list
     angles = np.concatenate((freqs, freqs), axis=-1)
     cos = np.cos(angles)[None, :, :].astype(np.float32, copy=False)
     sin = np.sin(angles)[None, :, :].astype(np.float32, copy=False)
-    causal_mask = np.triu(np.ones((seq_len, seq_len), dtype=bool), k=1)[None, :, :]
+    positions = np.arange(seq_len)
+    causal_mask = positions[None, :] > positions[:, None]
+    if sliding_window is not None:
+        if int(sliding_window) < 1:
+            raise ValueError("Sliding attention window must be positive")
+        causal_mask |= positions[None, :] < (
+            positions[:, None] - int(sliding_window) + 1
+        )
+    causal_mask = causal_mask[None, :, :]
 
     for index in range(n_layers):
         prefix = f"blocks.{index}."
