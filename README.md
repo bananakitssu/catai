@@ -1,6 +1,6 @@
 # catai
 
-A decoder-only language model experiment ("maybe like a cat..."). The GitHub Actions workflow defaults to the `base` preset with a 2,048-token BPE vocabulary. `small` and `tiny` remain available for shorter experiments, while `medium` is intended for larger token budgets. The standalone CLI also offers the character tokenizer.
+A decoder-only language model experiment ("maybe like a cat..."). The GitHub Actions workflow defaults to the `small` preset (6,951,168 parameters) with a 2,048-token BPE vocabulary and a 200M-token pretraining budget. `tiny` is available for shorter experiments, `base` remains an optional larger preset, and `medium` is intended for larger token budgets. The standalone CLI also offers the character tokenizer.
 
 ## Architecture (current)
 
@@ -124,12 +124,9 @@ To prepare the complete shortlist without training, run **Actions → CI → Run
 
 For GPU training, see [the Kaggle GPU guide](docs/KAGGLE_GPU_TRAINING.md) and the two notebooks under `notebooks/`. The base-pretraining notebook retains the full 850M-token budget. To prepare the SFT inputs without running CPU fine-tuning, select `training_mode: prepare_sft_data`, provide the run ID of a previous base-checkpoint artifact, and download the resulting `catai-kaggle-sft-inputs` artifact. For a GPU worker that does not require Kaggle, see [the Modal GPU training guide](docs/MODAL_GPU_TRAINING.md) and `modal/catai_train.py`.
 
-## Updated base-training data and budget
+## Updated Small-model training defaults
 
-The Actions workflow defaults to the **base** preset (39,596,544 parameters), a 2,048-token BPE vocabulary, and an 850M-token pretraining cap. After the 5% validation split, a fully populated 850M-token run provides about 20.4 training tokens per parameter, meeting the workflow's 20-token training-data threshold. The hosted corpus request is intentionally larger than the token cap because source characters do not map one-to-one to BPE tokens and filters reject some rows; the CLI checks the actual encoded corpus and refuses to train when the minimum is not met. Base training uses 3% linear warmup followed by cosine decay to 10% of the peak learning rate. The base preset is split across 128 resumable Actions jobs, with each intermediate stage processing half as many batches as in the 64-stage layout while preserving the full training budget. The hosted workflow exposes `tiny`, `small`, and `base`; the larger `medium` preset remains available in the Python CLI for hardware and token budgets beyond the hosted runner design. The trainer checks the actual model
-vocabulary, parameter count, train split, and presence of document EOS markers
-before starting; SFT checks the recorded training metadata again. A rough
-20-token compute-optimal reference target:
+The Actions workflow now defaults to the **small** preset (6,951,168 parameters), a 2,048-token BPE vocabulary, and a 200M-token pretraining cap. After the 5% validation split, that provides up to 190M training tokens, or about 27.3 training tokens per parameter—matching the scale of the previous Small checkpoint evaluation. The hosted corpus request is sized for this smaller run rather than downloading the former Base-scale corpus. Source characters do not map one-to-one to BPE tokens and filters reject some rows, so the CLI checks the actual encoded corpus and refuses to train when the minimum is not met. Training uses 3% linear warmup followed by cosine decay to 10% of the peak learning rate. The hosted workflow still exposes `tiny`, `small`, and `base`; **Small is the default**, while `base` remains available as an explicit larger experiment and `medium` remains available in the Python CLI. The trainer checks the actual model vocabulary, parameter count, train split, and presence of document EOS markers before starting; SFT checks the recorded training metadata again. A rough 20-token compute-optimal reference target:
 
 | Preset | Parameters | 20-token target |
 |---|---:|---:|
@@ -142,23 +139,21 @@ These are scaling-law reference points, not a quality guarantee or universal
 rule for small models. CatAI logs the model's actual parameter count, training
 token count, and achieved ratio.
 
-The hosted Base corpus build requests up to 1.89B source characters across
-four sources: 1.4B RedPajama-V2, 210M FineWeb-Edu, 140M Cosmopedia, and
-140M Common Corpus characters. Common Corpus is additionally capped at
-7,000 accepted documents. These are source-character ceilings, not a
+The hosted Small corpus build requests up to 446M source characters across
+four sources: 330M RedPajama-V2, 50M FineWeb-Edu, 33M Cosmopedia, and
+33M Common Corpus characters. Common Corpus is additionally capped at
+2,000 accepted documents. These are source-character ceilings, not a
 guaranteed token count; source filtering and availability can reduce the
 actual output. The generated manifest records the actual characters and
-documents accepted from every source. The Common Corpus downloader defaults to
-7,000 accepted documents because the previous 1,000-document default stopped
-well before its 100M-character request was filled.
+documents accepted from every source.
 
-To build the same Base-scale corpus from the command line:
+To build the same Small-scale corpus from the command line:
 
 ```bash
 python data/download_corpus.py --output data/corpus.txt \
-  --target-chars 1400000000 --fineweb-edu-chars 210000000 \
-  --cosmopedia-chars 140000000 --common-corpus-chars 140000000 \
-  --common-corpus-max-documents 7000
+  --target-chars 330000000 --fineweb-edu-chars 50000000 \
+  --cosmopedia-chars 33000000 --common-corpus-chars 33000000 \
+  --common-corpus-max-documents 2000
 ```
 
 The corpus combines:
