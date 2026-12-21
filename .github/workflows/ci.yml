@@ -1145,11 +1145,15 @@ jobs:
 
           base_examples = load_chat_dataset("data/oasst_chat.jsonl")
           instruction_examples = load_chat_dataset("data/instruction_chat.jsonl")
+          catgirl_examples = load_chat_dataset("data/catgirl.jsonl")
           base_dataset = ChatSupervisedDataset(
               base_examples, tokenizer, sequence_length=sequence_length
           )
           instruction_dataset = ChatSupervisedDataset(
               instruction_examples, tokenizer, sequence_length=sequence_length
+          )
+          catgirl_dataset = ChatSupervisedDataset(
+              catgirl_examples, tokenizer, sequence_length=sequence_length
           )
           smol_examples = load_chat_dataset("data/smol_smoltalk_chat.jsonl")
           smol_dataset = ChatSupervisedDataset(
@@ -1183,6 +1187,12 @@ jobs:
               f"{instruction_dataset.compacted_examples:,} compacted, "
               f"{instruction_dataset.skipped_overlength_examples:,} skipped"
           )
+          print(
+              f"CatAI personality: {len(catgirl_examples):,} loaded, "
+              f"{len(catgirl_dataset):,} trainable, "
+              f"{catgirl_dataset.compacted_examples:,} compacted, "
+              f"{catgirl_dataset.skipped_overlength_examples:,} skipped"
+          )
           PY
       - name: Upload prepared Kaggle GPU training inputs
         if: inputs.training_mode == 'prepare_sft_data'
@@ -1193,6 +1203,8 @@ jobs:
             catai.pt
             data/oasst_chat.jsonl
             data/instruction_chat.jsonl
+            data/catgirl.jsonl
+            data/combined_personality_chat.jsonl
             data/smol_smoltalk_chat.jsonl
             data/blended_skill_talk_chat.jsonl
             data/ultrachat_200k_chat.jsonl
@@ -1200,6 +1212,9 @@ jobs:
             data/markdown_sft_chat.jsonl
           if-no-files-found: error
           retention-days: 7
+      - name: Merge CatAI personality SFT datasets
+        if: inputs.training_mode != 'prepare_sft_data'
+        run: python data/merge_personality_datasets.py --instruction data/instruction_chat.jsonl --catgirl data/catgirl.jsonl --output data/combined_personality_chat.jsonl
       - name: Supervised fine-tuning (SFT, epochs 1–2)
         if: inputs.training_mode != 'prepare_sft_data'
         env:
@@ -1212,7 +1227,7 @@ jobs:
           python -m catai.sft_cli \
             --base-checkpoint catai.pt \
             --dataset data/oasst_chat.jsonl \
-            --personality-dataset data/instruction_chat.jsonl \
+            --personality-dataset data/combined_personality_chat.jsonl \
             --personality-ratio 0.03 \
             --smol-smoltalk-dataset data/smol_smoltalk_chat.jsonl \
             --smol-smoltalk-ratio 0.10 \
@@ -1442,11 +1457,15 @@ jobs:
 
           base_examples = load_chat_dataset("data/oasst_chat.jsonl")
           instruction_examples = load_chat_dataset("data/instruction_chat.jsonl")
+          catgirl_examples = load_chat_dataset("data/catgirl.jsonl")
           base_dataset = ChatSupervisedDataset(
               base_examples, tokenizer, sequence_length=sequence_length
           )
           instruction_dataset = ChatSupervisedDataset(
               instruction_examples, tokenizer, sequence_length=sequence_length
+          )
+          catgirl_dataset = ChatSupervisedDataset(
+              catgirl_examples, tokenizer, sequence_length=sequence_length
           )
           smol_examples = load_chat_dataset("data/smol_smoltalk_chat.jsonl")
           smol_dataset = ChatSupervisedDataset(
@@ -1480,6 +1499,12 @@ jobs:
               f"{instruction_dataset.compacted_examples:,} compacted, "
               f"{instruction_dataset.skipped_overlength_examples:,} skipped"
           )
+          print(
+              f"CatAI personality: {len(catgirl_examples):,} loaded, "
+              f"{len(catgirl_dataset):,} trainable, "
+              f"{catgirl_dataset.compacted_examples:,} compacted, "
+              f"{catgirl_dataset.skipped_overlength_examples:,} skipped"
+          )
           PY
       - name: Supervised fine-tuning (SFT 2, remaining epochs + evaluation)
         env:
@@ -1490,7 +1515,7 @@ jobs:
           python -m catai.sft_cli \
             --base-checkpoint catai.pt \
             --dataset data/oasst_chat.jsonl \
-            --personality-dataset data/instruction_chat.jsonl \
+            --personality-dataset data/combined_personality_chat.jsonl \
             --personality-ratio 0.03 \
             --smol-smoltalk-dataset data/smol_smoltalk_chat.jsonl \
             --smol-smoltalk-ratio 0.10 \
