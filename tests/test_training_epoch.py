@@ -16,3 +16,20 @@ def test_train_epoch_consumes_all_batches():
     loss = train_epoch(model, optimizer, loader)
 
     assert loss > 0
+
+
+def test_train_epoch_weights_final_batch_by_target_token_count(monkeypatch):
+    import catai.training as training
+
+    monkeypatch.setattr(
+        training,
+        "train_step",
+        lambda model, optimizer, tokens, grad_clip=None: float(tokens[0, 0]),
+    )
+    loss = training.train_epoch(
+        object(),
+        object(),
+        [torch.tensor([[2, 0]]), torch.tensor([[4, 0, 0, 0]])],
+    )
+
+    assert loss == 3.5
