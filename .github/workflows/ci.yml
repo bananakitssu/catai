@@ -1204,7 +1204,6 @@ jobs:
             data/oasst_chat.jsonl
             data/instruction_chat.jsonl
             data/catgirl.jsonl
-            data/combined_personality_chat.jsonl
             data/smol_smoltalk_chat.jsonl
             data/blended_skill_talk_chat.jsonl
             data/ultrachat_200k_chat.jsonl
