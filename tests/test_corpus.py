@@ -189,5 +189,5 @@ def test_document_split_keeps_each_document_in_one_partition():
     validation_documents = [part for part in validation.tolist() if part == eos]
     assert len(train_documents) == 3
     assert len(validation_documents) == 1
-    assert set(train.tolist()).isdisjoint(set(validation.tolist()) - {eos}) is False
+    assert set(train.tolist()).isdisjoint(set(validation.tolist()) - {eos})
     assert sorted(train.tolist() + validation.tolist()) == sorted(tokens.tolist())
