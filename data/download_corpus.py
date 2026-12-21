@@ -662,7 +662,7 @@ def mix_corpus_files(
     provenance_output: Path,
     sources: list[tuple[Path, Path | None, dict[str, object]]],
 ) -> dict[str, int]:
-    """Round-robin source documents so prefix-capped training sees every corpus."""
+    """Interleave documents in proportion to each source’s character contribution."""
     output.parent.mkdir(parents=True, exist_ok=True)
     provenance_output.parent.mkdir(parents=True, exist_ok=True)
     source_totals = [
