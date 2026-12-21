@@ -2,7 +2,7 @@ from scripts.evaluate_base import repeated_ngram_fraction
 
 
 def test_repeated_ngram_fraction_detects_duplicate_ngrams():
-    assert repeated_ngram_fraction([1, 2, 3, 1, 2, 3], n=3) == 1 / 3
+    assert repeated_ngram_fraction([1, 2, 3, 1, 2, 3], n=3) == 0.25
 
 
 def test_repeated_ngram_fraction_handles_short_sequences():
