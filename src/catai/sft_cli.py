@@ -21,7 +21,7 @@ from .chat_dataset import DEFAULT_STATE, PERSONALITY_SYSTEM_PROMPT, load_chat_da
 from .checkpoint import (load_checkpoint, load_checkpoint_metadata, load_checkpoint_state, save_checkpoint)
 from .device import resolve_device
 from .model import CatAI
-from .sft import ChatSupervisedDataset, evaluate_sft, sft_train_step
+from .sft import IGNORE_INDEX, ChatSupervisedDataset, evaluate_sft, sft_train_step
 from .training import create_adamw
 from .integrity import sha256_files
 from .tokenizer import BPETokenizer, CharTokenizer
