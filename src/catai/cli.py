@@ -529,6 +529,8 @@ def main(argv: list[str] | None = None) -> int:
         should_stop = False
         if validation_loader is not None:
             val_loss = evaluate(model, validation_loader, device=device)
+            if not math.isfinite(val_loss):
+                raise ValueError(f"validation loss is not finite at epoch {epoch + 1}")
             if len(validation_losses) < epoch + 1:
                 validation_losses.append(val_loss)
             else:
