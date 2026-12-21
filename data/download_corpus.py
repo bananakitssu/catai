@@ -59,7 +59,7 @@ def _complete_sentence_chunk(text: str, max_chars: int) -> str:
     if len(text) <= max_chars:
         return text
 
-    sentence_pattern = r"[.!?]+[\\\"'”’)]*(?=\\s|$)"
+    sentence_pattern = r"[.!?]+[\"'”’)]*(?=\s|$)"
     completed = list(re.finditer(sentence_pattern, text[:max_chars]))
     if completed:
         return text[:completed[-1].end()]
