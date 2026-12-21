@@ -448,6 +448,7 @@ def main(argv: list[str] | None = None) -> int:
         "sequence_length": sequence_length,
         "seed": args.seed,
         "precision": args.precision,
+        "device": str(device),
         "samples_per_epoch": args.samples_per_epoch,
         "max_validation_examples": args.max_validation_examples,
         "sampling_ratios": sampling_ratios,
