@@ -50,6 +50,24 @@ def repeated_ngram_fraction(token_ids: list[int], n: int = 3) -> float:
     return 1.0 - len(set(ngrams)) / len(ngrams)
 
 
+def selected_training_losses(training: dict) -> tuple[int, float, float]:
+    """Return train/validation losses for the weights stored in the checkpoint."""
+    train_losses = training.get("train_losses")
+    validation_losses = training.get("validation_losses")
+    if not isinstance(train_losses, list) or not train_losses:
+        raise ValueError("checkpoint has no recorded training losses")
+    if not isinstance(validation_losses, list) or not validation_losses:
+        raise ValueError("checkpoint has no recorded validation losses")
+    selected_epoch = int(training.get("selected_epoch", len(train_losses)))
+    if not 1 <= selected_epoch <= min(len(train_losses), len(validation_losses)):
+        raise ValueError("checkpoint selected_epoch does not match its recorded losses")
+    return (
+        selected_epoch,
+        float(train_losses[selected_epoch - 1]),
+        float(validation_losses[selected_epoch - 1]),
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
@@ -93,14 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     if not isinstance(training, dict):
         raise ValueError("checkpoint is missing base-training diagnostics")
 
-    train_losses = training.get("train_losses")
-    validation_losses = training.get("validation_losses")
-    if not isinstance(train_losses, list) or not train_losses:
-        raise ValueError("checkpoint has no recorded training losses")
-    if not isinstance(validation_losses, list) or not validation_losses:
-        raise ValueError("checkpoint has no recorded validation losses")
-    train_loss = float(train_losses[-1])
-    validation_loss = float(validation_losses[-1])
+    selected_epoch, train_loss, validation_loss = selected_training_losses(training)
     if not math.isfinite(train_loss) or not math.isfinite(validation_loss):
         raise ValueError("training or validation loss is not finite")
 
@@ -122,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Parameters: {parameter_count:,}")
     print(f"Training tokens: {token_count:,}")
     print(f"Tokens/parameter: {token_count / parameter_count:.2f}")
+    print(f"Selected epoch: {selected_epoch}")
     print(f"Training loss: {train_loss:.4f}")
     print(f"Validation loss: {validation_loss:.4f} (uniform-random baseline: {random_baseline:.4f})")
     print(f"Tokenizer UNK tokens: {int(training.get('unk_token_count', 0)):,} ({unk_fraction:.2%})")
