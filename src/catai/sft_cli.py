@@ -22,6 +22,7 @@ from .device import resolve_device
 from .model import CatAI
 from .sft import ChatSupervisedDataset, evaluate_sft, sft_train_step
 from .training import create_adamw
+from .integrity import sha256_files
 from .tokenizer import BPETokenizer, CharTokenizer
 
 
@@ -389,6 +390,31 @@ def main(argv: list[str] | None = None) -> int:
 
     dataset_sizes = {name: len(source_dataset) for name, source_dataset, _ in source_specs}
     sampling_ratios = {name: ratio for name, _, ratio in source_specs}
+    source_paths = [args.dataset] + [
+        path for path in (
+            args.personality_dataset, args.emotion_dataset,
+            args.smol_smoltalk_dataset, args.blended_skill_talk_dataset,
+            args.ultrachat_dataset, args.expanded_chat_dataset,
+            args.markdown_dataset, args.gsm8k_dataset,
+        ) if path
+    ]
+    resume_config = {
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "learning_rate": args.learning_rate,
+        "grad_clip": args.grad_clip,
+        "validation_split": args.validation_split,
+        "patience": args.patience,
+        "sequence_length": sequence_length,
+        "seed": args.seed,
+        "precision": args.precision,
+        "samples_per_epoch": args.samples_per_epoch,
+        "max_validation_examples": args.max_validation_examples,
+        "sampling_ratios": sampling_ratios,
+        "dataset_sizes": dataset_sizes,
+        "base_checkpoint_sha256": sha256_files([args.base_checkpoint]),
+        "dataset_sha256": sha256_files(source_paths),
+    }
     dataset = (
         ConcatDataset([source_dataset for _, source_dataset, _ in source_specs])
         if len(source_specs) > 1
@@ -480,7 +506,15 @@ def main(argv: list[str] | None = None) -> int:
     saved_epoch_indices = None
     saved_next_batch_hash = None
     if args.resume_from:
+        resume_metadata = load_checkpoint_metadata(args.resume_from)
+        if resume_metadata.get("resume_config") != resume_config:
+            raise ValueError(
+                "resume sanity check failed: SFT configuration, base checkpoint, "
+                "or dataset contents changed"
+            )
         resume_state = load_checkpoint_state(args.resume_from)
+        if resume_state.get("stage") != "sft-recovery":
+            raise ValueError("resume checkpoint is not a CatAI SFT recovery checkpoint")
         restored_step = load_checkpoint(args.resume_from, model, optimizer, map_location=device)
         base_step = int(resume_state.get("base_step", 0))
         expected_step = base_step + int(resume_state.get("total_steps", 0))
@@ -489,18 +523,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"resume sanity check failed: checkpoint step {restored_step} "
                 f"does not match saved training step {expected_step}"
             )
-        if int(resume_state.get("batch_size", args.batch_size)) != args.batch_size:
-            raise ValueError("resume sanity check failed: batch size changed")
-        if int(resume_state.get("seed", args.seed)) != args.seed:
-            raise ValueError("resume sanity check failed: training seed changed")
-        if int(resume_state.get("sequence_length", sequence_length)) != sequence_length:
-            raise ValueError("resume sanity check failed: sequence length changed")
-        if resume_state.get("dataset_sizes", dataset_sizes) != dataset_sizes:
-            raise ValueError("resume sanity check failed: SFT dataset sizes changed")
-        if resume_state.get("sampling_ratios", sampling_ratios) != sampling_ratios:
-            raise ValueError("resume sanity check failed: SFT sampling ratios changed")
         if int(resume_state.get("samples_per_epoch", samples_per_epoch)) != samples_per_epoch:
-            raise ValueError("resume sanity check failed: samples per epoch changed")
+            raise ValueError("resume sanity check failed: effective samples per epoch changed")
         start_epoch = int(resume_state.get("epoch_index", 0))
         resume_batch = int(resume_state.get("batch_index", 0))
         saved_epoch_indices = resume_state.get("epoch_indices")
@@ -574,7 +598,7 @@ def main(argv: list[str] | None = None) -> int:
             args.recovery_checkpoint, model, optimizer, step=base_step + total_steps,
             epoch=epoch_index, loss=losses[-1] if losses else None,
             metadata={"stage": "sft-recovery", "model": sft_model_metadata_for_resume(),
-                      "tokenizer": dict(tokenizer_metadata)},
+                      "tokenizer": dict(tokenizer_metadata), "resume_config": resume_config},
             extra_state=extra,
         )
 
