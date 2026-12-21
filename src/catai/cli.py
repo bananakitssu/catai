@@ -330,6 +330,9 @@ def main(argv: list[str] | None = None) -> int:
         rng_state = resume_state.get("torch_rng_state")
         if rng_state is not None:
             torch.set_rng_state(rng_state)
+        cuda_rng_state = resume_state.get("torch_cuda_rng_state_all")
+        if cuda_rng_state is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(cuda_rng_state)
         if start_epoch > config.epochs:
             raise ValueError("resume checkpoint is already beyond the requested epoch count")
         print(
@@ -380,6 +383,9 @@ def main(argv: list[str] | None = None) -> int:
             "batch_index": batch_index,
             "epoch_indices": epoch_indices,
             "torch_rng_state": torch.get_rng_state(),
+            "torch_cuda_rng_state_all": (
+                torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+            ),
             "losses": losses,
             "validation_losses": validation_losses,
             "best_validation_loss": best_validation_loss,
