@@ -377,7 +377,7 @@ jobs:
             data/corpus.txt
             data/corpus.txt.provenance.jsonl
             data/corpus.txt.manifest.json
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -389,7 +389,7 @@ jobs:
             data/corpus.txt
             data/corpus.txt.provenance.jsonl
             data/corpus.txt.manifest.json
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Upload base corpus provenance
         uses: actions/upload-artifact@v4
         with:
@@ -460,7 +460,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -469,7 +469,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -534,7 +534,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -543,7 +543,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -608,7 +608,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -617,7 +617,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -682,7 +682,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -691,7 +691,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -756,7 +756,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -765,7 +765,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -830,7 +830,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -839,7 +839,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -904,7 +904,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -913,7 +913,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -978,7 +978,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -987,7 +987,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1052,7 +1052,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1061,7 +1061,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1126,7 +1126,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1135,7 +1135,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1200,7 +1200,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1209,7 +1209,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1274,7 +1274,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1283,7 +1283,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1348,7 +1348,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1357,7 +1357,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1422,7 +1422,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1431,7 +1431,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1496,7 +1496,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1505,7 +1505,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1570,7 +1570,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1579,7 +1579,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1644,7 +1644,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1653,7 +1653,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1718,7 +1718,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1727,7 +1727,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1792,7 +1792,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1801,7 +1801,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1866,7 +1866,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1875,7 +1875,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -1940,7 +1940,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -1949,7 +1949,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2014,7 +2014,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2023,7 +2023,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2088,7 +2088,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2097,7 +2097,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2162,7 +2162,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2171,7 +2171,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2236,7 +2236,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2245,7 +2245,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2310,7 +2310,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2319,7 +2319,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2384,7 +2384,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2393,7 +2393,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2458,7 +2458,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2467,7 +2467,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2532,7 +2532,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2541,7 +2541,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2606,7 +2606,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2615,7 +2615,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2680,7 +2680,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2689,7 +2689,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2754,7 +2754,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2763,7 +2763,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2828,7 +2828,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2837,7 +2837,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2902,7 +2902,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2911,7 +2911,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -2976,7 +2976,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -2985,7 +2985,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3050,7 +3050,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3059,7 +3059,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3124,7 +3124,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3133,7 +3133,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3198,7 +3198,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3207,7 +3207,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3272,7 +3272,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3281,7 +3281,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3346,7 +3346,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3355,7 +3355,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3420,7 +3420,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3429,7 +3429,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3494,7 +3494,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3503,7 +3503,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3568,7 +3568,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3577,7 +3577,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3642,7 +3642,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3651,7 +3651,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3716,7 +3716,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3725,7 +3725,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3790,7 +3790,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3799,7 +3799,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3864,7 +3864,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3873,7 +3873,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -3938,7 +3938,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -3947,7 +3947,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4012,7 +4012,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4021,7 +4021,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4086,7 +4086,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4095,7 +4095,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4160,7 +4160,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4169,7 +4169,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4234,7 +4234,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4243,7 +4243,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4308,7 +4308,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4317,7 +4317,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4382,7 +4382,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4391,7 +4391,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4456,7 +4456,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4465,7 +4465,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4530,7 +4530,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4539,7 +4539,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4604,7 +4604,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4613,7 +4613,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4678,7 +4678,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4687,7 +4687,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4752,7 +4752,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4761,7 +4761,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4826,7 +4826,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4835,7 +4835,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4900,7 +4900,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4909,7 +4909,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -4974,7 +4974,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -4983,7 +4983,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5048,7 +5048,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5057,7 +5057,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5122,7 +5122,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5131,7 +5131,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5196,7 +5196,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5205,7 +5205,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5270,7 +5270,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5279,7 +5279,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5344,7 +5344,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5353,7 +5353,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5418,7 +5418,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5427,7 +5427,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5492,7 +5492,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5501,7 +5501,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5566,7 +5566,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5575,7 +5575,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5640,7 +5640,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5649,7 +5649,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5714,7 +5714,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5723,7 +5723,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5788,7 +5788,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5797,7 +5797,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5862,7 +5862,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5871,7 +5871,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -5936,7 +5936,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -5945,7 +5945,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6010,7 +6010,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6019,7 +6019,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6084,7 +6084,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6093,7 +6093,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6158,7 +6158,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6167,7 +6167,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6232,7 +6232,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6241,7 +6241,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6306,7 +6306,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6315,7 +6315,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6380,7 +6380,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6389,7 +6389,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6454,7 +6454,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6463,7 +6463,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6528,7 +6528,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6537,7 +6537,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6602,7 +6602,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6611,7 +6611,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6676,7 +6676,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6685,7 +6685,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6750,7 +6750,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6759,7 +6759,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6824,7 +6824,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6833,7 +6833,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6898,7 +6898,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6907,7 +6907,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -6972,7 +6972,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -6981,7 +6981,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7046,7 +7046,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7055,7 +7055,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7120,7 +7120,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7129,7 +7129,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7194,7 +7194,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7203,7 +7203,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7268,7 +7268,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7277,7 +7277,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7342,7 +7342,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7351,7 +7351,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7416,7 +7416,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7425,7 +7425,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7490,7 +7490,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7499,7 +7499,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7564,7 +7564,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7573,7 +7573,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7638,7 +7638,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7647,7 +7647,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7712,7 +7712,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7721,7 +7721,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7786,7 +7786,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7795,7 +7795,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7860,7 +7860,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7869,7 +7869,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -7934,7 +7934,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -7943,7 +7943,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8008,7 +8008,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8017,7 +8017,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8082,7 +8082,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8091,7 +8091,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8156,7 +8156,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8165,7 +8165,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8230,7 +8230,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8239,7 +8239,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8304,7 +8304,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8313,7 +8313,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8378,7 +8378,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8387,7 +8387,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8452,7 +8452,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8461,7 +8461,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8526,7 +8526,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8535,7 +8535,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8600,7 +8600,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8609,7 +8609,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8674,7 +8674,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8683,7 +8683,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8748,7 +8748,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8757,7 +8757,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8822,7 +8822,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8831,7 +8831,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8896,7 +8896,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8905,7 +8905,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -8970,7 +8970,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -8979,7 +8979,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9044,7 +9044,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9053,7 +9053,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9118,7 +9118,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9127,7 +9127,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9192,7 +9192,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9201,7 +9201,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9266,7 +9266,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9275,7 +9275,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9340,7 +9340,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9349,7 +9349,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9414,7 +9414,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9423,7 +9423,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9488,7 +9488,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9497,7 +9497,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9562,7 +9562,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9571,7 +9571,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9636,7 +9636,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9645,7 +9645,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9710,7 +9710,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9719,7 +9719,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9784,7 +9784,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download real text corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: python data/download_corpus.py --output data/corpus.txt --target-chars 330000000 --fineweb-edu-chars 50000000 --cosmopedia-chars 33000000 --common-corpus-chars 33000000 --common-corpus-max-documents 2000
@@ -9793,7 +9793,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/corpus.txt
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -9972,7 +9972,7 @@ jobs:
             data/corpus.txt
             data/corpus.txt.provenance.jsonl
             data/corpus.txt.manifest.json
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Prepare expanded base-training corpus
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         run: |
@@ -9991,7 +9991,7 @@ jobs:
             data/corpus.txt
             data/corpus.txt.provenance.jsonl
             data/corpus.txt.manifest.json
-          key: catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
       - name: Upload base corpus provenance
         uses: actions/upload-artifact@v4
         with:
