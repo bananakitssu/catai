@@ -417,6 +417,7 @@ def test_runtime_default_system_prompt_matches_training_prompt() -> None:
     from catai.chat_dataset import DEFAULT_STATE, state_system_message
 
     assert inference_runtime.DEFAULT_SYSTEM_PROMPT == state_system_message(DEFAULT_STATE)["content"]
+    assert len(CharTokenizer.default().encode(inference_runtime.DEFAULT_SYSTEM_PROMPT)) < 767
 
 
 def test_runtime_message_serialization_matches_sft_eos_format() -> None:
