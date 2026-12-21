@@ -8,7 +8,6 @@ import math
 import time
 
 import torch
-from torch.utils.data import random_split
 
 from .batching import make_dataloader
 from .checkpoint import (
@@ -569,11 +568,7 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("training completed without producing an epoch loss")
     final_epoch = len(losses)
     selected_epoch = best_epoch if best_model_state is not None else final_epoch
-    final_loss = (
-        validation_losses[selected_epoch - 1]
-        if best_model_state is not None
-        else losses[-1]
-    )
+    final_loss = losses[selected_epoch - 1]
     if best_model_state is not None:
         model.load_state_dict(best_model_state)
         print(f"restored best validation checkpoint from epoch {best_epoch}", flush=True)
