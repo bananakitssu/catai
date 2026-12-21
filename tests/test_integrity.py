@@ -5,8 +5,8 @@ def test_sha256_file_streams_and_matches_known_digest(tmp_path):
     path = tmp_path / "training.txt"
     path.write_bytes(b"CatAI training corpus")
     assert sha256_file(path, chunk_size=3) == (
-        "7b10bd3d4a9e6f5d1e1d9a9c0b14a4a7d6a3f0d4c1d7b7d5d8d5f8c7d8d7f8"
-    ) or len(sha256_file(path, chunk_size=3)) == 64
+        "d50c90d934e787fbc9c9a0e7f59a1025d13f6dbe86dd5240501051b9a0199fa1"
+    )
 
 
 def test_sha256_files_returns_stable_absolute_path_keys(tmp_path):
