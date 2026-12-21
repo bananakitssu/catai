@@ -665,28 +665,44 @@ def mix_corpus_files(
     """Round-robin source documents so prefix-capped training sees every corpus."""
     output.parent.mkdir(parents=True, exist_ok=True)
     provenance_output.parent.mkdir(parents=True, exist_ok=True)
+    source_totals = [
+        sum(
+            len(document) + len(DOCUMENT_EOS_MARKER) + 3
+            for document, _ in _iter_corpus_documents(path, sidecar, metadata)
+        )
+        for path, sidecar, metadata in sources
+    ]
     iterators = [
         iter(_iter_corpus_documents(path, sidecar, metadata))
         for path, sidecar, metadata in sources
     ]
-    active = [True] * len(iterators)
+    active = [total > 0 for total in source_totals]
+    emitted_chars = [0] * len(iterators)
     counts: dict[str, int] = {}
     with output.open("w", encoding="utf-8") as destination, provenance_output.open(
         "w", encoding="utf-8"
     ) as provenance:
         while any(active):
-            for index, iterator in enumerate(iterators):
-                if not active[index]:
-                    continue
-                try:
-                    document, metadata = next(iterator)
-                except StopIteration:
-                    active[index] = False
-                    continue
-                _write_document(destination, document)
-                _write_provenance_record(provenance, metadata)
-                source_name = str(metadata.get("dataset", "unknown"))
-                counts[source_name] = counts.get(source_name, 0) + 1
+            # Select the source furthest behind its eventual character share.
+            # This keeps prefix-capped tokenization representative even when
+            # one source contains much longer documents than another.
+            candidates = [
+                index for index, is_active in enumerate(active) if is_active
+            ]
+            index = min(
+                candidates,
+                key=lambda item: emitted_chars[item] / source_totals[item],
+            )
+            try:
+                document, metadata = next(iterators[index])
+            except StopIteration:
+                active[index] = False
+                continue
+            _write_document(destination, document)
+            _write_provenance_record(provenance, metadata)
+            emitted_chars[index] += len(document) + len(DOCUMENT_EOS_MARKER) + 3
+            source_name = str(metadata.get("dataset", "unknown"))
+            counts[source_name] = counts.get(source_name, 0) + 1
     if not any(counts.values()):
         raise RuntimeError("mixed corpus contains no documents")
     return counts
