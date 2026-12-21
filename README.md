@@ -1,6 +1,6 @@
 # catai
 
-A decoder-only language model experiment ("maybe like a cat..."). The GitHub Actions workflow defaults to the `small` preset (6,951,168 parameters) with a 2,048-token BPE vocabulary and a 200M-token pretraining budget. `tiny` is available for shorter experiments, `base` remains an optional larger preset, and `medium` is intended for larger token budgets. The standalone CLI also offers the character tokenizer.
+A decoder-only language model experiment ("maybe like a cat..."). The GitHub Actions workflow defaults to the `small` preset (6,951,168 parameters) with a 2,048-token BPE vocabulary and a 200M-token pretraining budget. `tiny` is available for shorter experiments, `base` remains an optional larger preset, and `medium` is intended for larger token budgets. Hosted full training is divided into **four resumable jobs** instead of 128, reducing repeated runner setup and artifact transfers without reducing the configured token budget. The standalone CLI also offers the character tokenizer.
 
 ## Architecture (current)
 
