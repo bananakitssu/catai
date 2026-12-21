@@ -191,3 +191,21 @@ def test_document_split_keeps_each_document_in_one_partition():
     assert len(validation_documents) == 1
     assert set(train.tolist()).isdisjoint(set(validation.tolist()) - {eos})
     assert sorted(train.tolist() + validation.tolist()) == sorted(tokens.tolist())
+
+
+def test_load_tokens_finishes_the_current_document_when_budget_is_reached(tmp_path):
+    from catai.corpus import load_tokens
+    from catai.tokenizer import CharTokenizer, EOS_TOKEN
+
+    first_document = "A" * 20
+    path = tmp_path / "documents.txt"
+    path.write_text(
+        first_document + EOS_TOKEN + "\\n" + ("B" * 30) + EOS_TOKEN,
+        encoding="utf-8",
+    )
+
+    tokenizer = CharTokenizer.default()
+    tokens = load_tokens(path, tokenizer, max_tokens=5)
+
+    assert tokenizer.decode(tokens) == first_document
+    assert tokens[-1] == tokenizer.eos_token_id
