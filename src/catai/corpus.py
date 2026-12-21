@@ -181,6 +181,55 @@ def _encode_prefix_tensor_from_file(
     return torch.frombuffer(token_ids, dtype=torch.int64)
 
 
+
+def split_document_tokens(
+    tokens: torch.Tensor,
+    eos_token_id: int | None,
+    validation_split: float,
+    seed: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Split a token stream by complete EOS-delimited documents, never windows."""
+    if tokens.ndim != 1:
+        raise ValueError("tokens must have shape (sequence,)")
+    if eos_token_id is None:
+        raise ValueError("document-aware splitting requires an EOS token")
+    if not 0.0 < validation_split < 1.0:
+        raise ValueError("validation_split must be in (0, 1)")
+    if seed < 0:
+        raise ValueError("seed must be non-negative")
+
+    documents: list[torch.Tensor] = []
+    start = 0
+    for position in torch.where(tokens == eos_token_id)[0].tolist():
+        document = tokens[start:position + 1]
+        if document.numel() > 1:
+            documents.append(document)
+        start = position + 1
+    if start < tokens.numel():
+        trailing = tokens[start:]
+        if trailing.numel() > 1:
+            documents.append(trailing)
+
+    if len(documents) < 2:
+        raise ValueError("document-aware splitting needs at least two EOS-delimited documents")
+    validation_count = max(1, int(len(documents) * validation_split))
+    if validation_count >= len(documents):
+        raise ValueError("validation_split leaves no training documents")
+
+    order = torch.randperm(
+        len(documents), generator=torch.Generator().manual_seed(seed)
+    ).tolist()
+    validation_indices = set(order[:validation_count])
+    train_tokens = torch.cat([
+        document for index, document in enumerate(documents)
+        if index not in validation_indices
+    ])
+    validation_tokens = torch.cat([
+        document for index, document in enumerate(documents)
+        if index in validation_indices
+    ])
+    return train_tokens, validation_tokens
+
 def tokenizer_and_tokens(
     path: str | Path,
     *,
