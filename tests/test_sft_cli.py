@@ -426,3 +426,65 @@ def test_sft_cli_rejects_a_checkpoint_without_document_boundaries(tmp_path):
             "--dataset", str(tmp_path / "not-needed-before-guard.jsonl"),
             "--minimum-tokens-per-parameter", "20",
         ])
+
+
+def test_sft_recovery_allows_only_epoch_count_extension(tmp_path):
+    tokenizer = CharTokenizer.default()
+    model = CatAI(
+        vocab_size=tokenizer.vocab_size,
+        max_seq_len=1024,
+        d_model=16,
+        n_heads=4,
+        n_layers=1,
+    )
+    base_checkpoint = tmp_path / "base.pt"
+    save_checkpoint(
+        base_checkpoint,
+        model,
+        torch.optim.AdamW(model.parameters(), lr=1e-3),
+        step=0,
+        metadata={
+            "model": {
+                "max_seq_len": 1024,
+                "d_model": 16,
+                "n_heads": 4,
+                "n_layers": 1,
+            },
+            "tokenizer": {
+                "type": "char",
+                "vocabulary": list(tokenizer.vocabulary),
+            },
+        },
+    )
+    dataset = tmp_path / "chat.jsonl"
+    dataset.write_text(
+        json.dumps({
+            "state": DEFAULT_STATE,
+            "messages": [
+                {"role": "user", "content": "Explain a variable."},
+                {"role": "assistant", "content": "A variable stores a value."},
+            ],
+        }) + "\n",
+        encoding="utf-8",
+    )
+    recovery = tmp_path / "sft-recovery.pt"
+    output = tmp_path / "sft.pt"
+
+    common_args = [
+        "--base-checkpoint", str(base_checkpoint),
+        "--dataset", str(dataset),
+        "--batch-size", "1",
+        "--learning-rate", "0.001",
+        "--sequence-length", "1024",
+        "--device", "cpu",
+        "--recovery-checkpoint", str(recovery),
+        "--checkpoint", str(output),
+    ]
+    assert main(common_args + ["--epochs", "1"]) == 0
+    assert main(common_args + [
+        "--epochs", "2",
+        "--resume-from", str(recovery),
+    ]) == 0
+
+    metadata = load_checkpoint_metadata(output)
+    assert metadata["training"]["total_steps"] == 2
