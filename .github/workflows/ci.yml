@@ -39,12 +39,11 @@ on:
         required: false
         default: "200000000"
       model_size:
-        description: "Hosted CI supports tiny, small, and base. Small is the default; use the CLI for medium."
+        description: "Hosted CI supports tiny and small. Small is the default; use the CLI for base and medium."
         type: choice
         options:
           - tiny
           - small
-          - base
         required: true
         default: small
       publish_model:
