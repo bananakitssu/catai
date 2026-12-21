@@ -3,35 +3,9 @@ import json
 from data import prepare_dataset_expansion as expansion
 
 
-def test_cat_v28_drops_source_persona_system_prompt_and_preserves_provenance():
-    spec = expansion.CHAT_SOURCES["cat_v28"]
-    records = expansion.convert_chat_row("cat_v28", {
-        "messages": [
-            {"role": "system", "content": "You are Nix, a catgirl."},
-            {"role": "user", "content": "Explain gravity."},
-            {"role": "assistant", "content": "Gravity attracts objects with mass."},
-        ],
-    }, spec)
-
-    assert len(records) == 1
-    assert [item["role"] for item in records[0]["messages"]] == ["user", "assistant"]
-    assert records[0]["dataset_source"] == "cat_v28"
-    assert records[0]["dataset_repository"] == "Nix-ai/Cat-v2.8"
-    assert records[0]["dataset_license"] == "Apache-2.0"
-
-
-def test_catgirl_text_is_converted_into_user_cat_pairs():
-    spec = expansion.CHAT_SOURCES["catgirl_corpus"]
-    records = expansion.convert_chat_row("catgirl_corpus", {
-        "text": "User: Hello there\nCat: Nyaa~ hello!\nUser: How are you?\nCat: I am doing well!",
-    }, spec)
-
-    assert len(records) == 2
-    assert records[0]["messages"] == [
-        {"role": "user", "content": "Hello there"},
-        {"role": "assistant", "content": "Nyaa~ hello!"},
-    ]
-    assert records[1]["messages"][-1]["content"] == "I am doing well!"
+def test_external_catgirl_sources_are_not_in_the_chat_shortlist():
+    removed_sources = {"cat_v28", "catgirl_corpus", "anime_girl_chat"}
+    assert removed_sources.isdisjoint(expansion.CHAT_SOURCES)
 
 
 def test_sharegpt_roles_and_content_are_normalized():
@@ -45,17 +19,6 @@ def test_sharegpt_roles_and_content_are_normalized():
         {"role": "user", "content": "What is 2 + 2?"},
         {"role": "assistant", "content": "4."},
     ]
-
-
-def test_anime_girl_conversion_uses_the_published_columns():
-    records = expansion.convert_chat_row(
-        "anime_girl_chat",
-        {"user": "How are you?", "anime_girl": "I'm doing great!"},
-        expansion.CHAT_SOURCES["anime_girl_chat"],
-    )
-    assert len(records) == 1
-    assert records[0]["dataset_license"] == "CC-BY-4.0"
-    assert records[0]["messages"][-1]["content"] == "I'm doing great!"
 
 
 def test_dolly_context_is_preserved_as_user_context():
@@ -172,7 +135,7 @@ def test_many_emotions_skips_non_english_and_conflicting_rows():
 
 def test_sft_expanded_chat_omits_ultrachat_duplicate():
     records = [
-        {"dataset_source": "cat_v28", "messages": []},
+        {"dataset_source": "openhermes", "messages": []},
         {"dataset_source": "ultrachat", "messages": []},
         {"dataset_source": "gpt4all", "messages": []},
     ]
@@ -180,4 +143,4 @@ def test_sft_expanded_chat_omits_ultrachat_duplicate():
     assert [
         record["dataset_source"]
         for record in expansion.approved_chat_for_sft(records)
-    ] == ["cat_v28", "gpt4all"]
+    ] == ["openhermes", "gpt4all"]
