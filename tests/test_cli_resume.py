@@ -2,11 +2,12 @@ from pathlib import Path
 
 from catai.checkpoint import load_checkpoint_metadata, load_checkpoint_state
 from catai.cli import main
+from catai.tokenizer import EOS_TOKEN
 
 
 def test_base_training_can_resume_from_a_mid_epoch_checkpoint(tmp_path: Path, monkeypatch) -> None:
     corpus = tmp_path / "corpus.txt"
-    corpus.write_text("a small cat learns to talk. " * 100, encoding="utf-8")
+    corpus.write_text(("a small cat learns to talk. " * 10 + EOS_TOKEN + "\\n") * 20, encoding="utf-8")
     recovery = tmp_path / "base-recovery.pt"
     checkpoint = tmp_path / "base.pt"
 
