@@ -48,21 +48,26 @@ def _write_document(destination: TextIO, text: str) -> None:
 
 
 def _complete_sentence_chunk(text: str, max_chars: int) -> str:
-    """Keep the character budget soft: extend an over-limit chunk to sentence end.
+    """Keep the character budget soft and never cut through a sentence.
 
-    If the document has no detectable sentence terminator after the budget,
-    keep the complete document rather than introducing a mid-sentence cut.
+    Prefer the last complete sentence within the budget. If the budget lands
+    inside a sentence, extend to its end. If no terminator exists, retain the
+    complete document rather than introducing a mid-sentence cut.
     """
     if max_chars <= 0:
         return ""
     if len(text) <= max_chars:
         return text
 
-    sentence_end = re.search(r"[.!?]+[\\\"'”’)}\\]]*(?=\\s|$)", text[max_chars - 1:])
+    sentence_pattern = r"[.!?]+[\\\"'”’)]*(?=\\s|$)"
+    completed = list(re.finditer(sentence_pattern, text[:max_chars]))
+    if completed:
+        return text[:completed[-1].end()]
+
+    sentence_end = re.search(sentence_pattern, text[max_chars:])
     if sentence_end is None:
         return text
-    return text[:max_chars - 1 + sentence_end.end()]
-
+    return text[:max_chars + sentence_end.end()]
 def _scores(signal_map: dict, name: str) -> list[float]:
     entries = signal_map.get(name)
     if not isinstance(entries, list):
