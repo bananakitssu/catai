@@ -12,8 +12,8 @@ def test_sha256_file_streams_and_matches_known_digest(tmp_path):
 def test_sha256_files_returns_stable_absolute_path_keys(tmp_path):
     first = tmp_path / "first.jsonl"
     second = tmp_path / "second.jsonl"
-    first.write_text('{"messages":[]}\\n', encoding="utf-8")
-    second.write_text('{"messages":[1]}\\n', encoding="utf-8")
+    first.write_text('{"messages":[]}\n', encoding="utf-8")
+    second.write_text('{"messages":[1]}\n', encoding="utf-8")
 
     fingerprints = sha256_files([first, second])
 
