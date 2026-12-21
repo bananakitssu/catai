@@ -339,7 +339,7 @@ def test_generate_stream_accepts_native_tool_and_mcp_roles(
     monkeypatch.setattr(inference_runtime, "_evict_if_idle_locked", lambda now: None)
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
-    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
+    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None, progress_callback=None: (progress_callback(1, 1) if progress_callback else None) or (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
     monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
