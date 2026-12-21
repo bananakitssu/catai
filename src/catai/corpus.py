@@ -122,8 +122,11 @@ def _encode_prefix_tensor_from_file(
     if token_ids.itemsize != 8:
         raise RuntimeError("the platform does not provide an 8-byte signed array type")
 
+    budget_boundary_reached = False
+    eos_boundary_found = False
+    eos_token_id = tokenizer.eos_token_id
     with Path(path).open("r", encoding=encoding) as source:
-        while max_tokens is None or len(token_ids) < max_tokens:
+        while True:
             chunk = source.read(chunk_chars)
             if not chunk:
                 break
@@ -142,13 +145,31 @@ def _encode_prefix_tensor_from_file(
                 if tail:
                     chunk += "".join(tail)
 
-            chunk_ids = tokenizer.encode(chunk)
-            if max_tokens is None:
-                token_ids.extend(chunk_ids)
-            else:
-                remaining = max_tokens - len(token_ids)
-                token_ids.extend(chunk_ids[:remaining])
+            token_ids.extend(tokenizer.encode(chunk))
+            if max_tokens is None or len(token_ids) < max_tokens:
+                continue
 
+            # A token budget is a soft boundary: when the corpus has explicit
+            # document separators, finish the document containing the boundary.
+            if eos_token_id is None:
+                del token_ids[max_tokens:]
+                break
+            boundary = max_tokens - 1
+            for index in range(boundary, len(token_ids)):
+                if token_ids[index] == eos_token_id:
+                    del token_ids[index + 1:]
+                    eos_boundary_found = True
+                    break
+            if eos_boundary_found:
+                break
+            budget_boundary_reached = True
+
+    if max_tokens is not None and budget_boundary_reached and not eos_boundary_found:
+        # If the final document has no closing marker, retain it whole instead
+        # of silently cutting it in the middle. A marker-free corpus falls back
+        # to a hard cap because it has no document boundaries to preserve.
+        if eos_token_id is None or eos_token_id not in token_ids:
+            del token_ids[max_tokens:]
     if not token_ids:
         raise ValueError("training corpus must contain at least one token")
     eos_token_id = tokenizer.eos_token_id
