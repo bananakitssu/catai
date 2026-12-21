@@ -719,13 +719,13 @@ def main(argv: list[str] | None = None) -> int:
                 "input_ids": torch.stack([train_dataset[i]["input_ids"] for i in indices]),
                 "labels": torch.stack([train_dataset[i]["labels"] for i in indices]),
             }
+            target_tokens = int(batch["labels"].ne(IGNORE_INDEX).sum().item())
             batch_input_ids = batch["input_ids"].to(device)
             batch_labels = batch["labels"].to(device)
             batch_loss = sft_train_step(
                 model, optimizer, batch_input_ids, batch_labels, grad_clip=args.grad_clip,
                 precision=args.precision, return_loss_tensor=True,
             )
-            target_tokens = int(batch_labels.ne(IGNORE_INDEX).sum().item())
             total_loss += batch_loss * target_tokens
             epoch_tokens += target_tokens
             total_steps += 1
