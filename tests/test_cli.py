@@ -162,10 +162,10 @@ def test_base_training_restores_best_validation_epoch(tmp_path, monkeypatch):
 
     corpus = tmp_path / "documents.txt"
     corpus.write_text(
-        (("A" * 40) + EOS_TOKEN + "\\n")
-        + (("B" * 40) + EOS_TOKEN + "\\n")
-        + (("C" * 40) + EOS_TOKEN + "\\n")
-        + (("D" * 40) + EOS_TOKEN + "\\n"),
+        (("A" * 40) + EOS_TOKEN + "\n")
+        + (("B" * 40) + EOS_TOKEN + "\n")
+        + (("C" * 40) + EOS_TOKEN + "\n")
+        + (("D" * 40) + EOS_TOKEN + "\n"),
         encoding="utf-8",
     )
 
