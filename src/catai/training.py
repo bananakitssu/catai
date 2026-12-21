@@ -189,13 +189,15 @@ def train_epoch(
     """Train over every token window once and return the mean loss."""
     model.train()
     total_loss = 0.0
-    batches = 0
+    total_tokens = 0
     for tokens in loader:
-        total_loss += train_step(model, optimizer, tokens, grad_clip=grad_clip)
-        batches += 1
-    if batches == 0:
-        raise ValueError("loader must contain at least one batch")
-    return total_loss / batches
+        batch_loss = train_step(model, optimizer, tokens, grad_clip=grad_clip)
+        target_count = tokens.size(0) * (tokens.size(1) - 1)
+        total_loss += batch_loss * target_count
+        total_tokens += target_count
+    if total_tokens == 0:
+        raise ValueError("loader must contain at least one target token")
+    return total_loss / total_tokens
 
 
 def train_epochs(
