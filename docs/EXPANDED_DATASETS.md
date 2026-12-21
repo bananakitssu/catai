@@ -8,14 +8,6 @@ shortlist without starting model training. The default sample cap is 1,000
 examples per source, with seed 42. The manifest records prepared counts,
 publisher-stated terms, source repositories, and preparation errors.
 
-## Catgirl and character-persona chat
-
-| Dataset | Hugging Face repository | Publisher-stated terms | Preparation |
-|---|---|---|---|
-| Cat-v2.8 | [Nix-ai/Cat-v2.8](https://huggingface.co/datasets/Nix-ai/Cat-v2.8) | Apache-2.0 | Included in the shared 15% expanded-chat SFT pool; source system persona prompts are removed |
-| catgirl-1m-corpus | [Compactbot/catgirl-1m-corpus](https://huggingface.co/datasets/Compactbot/catgirl-1m-corpus) | Apache-2.0 | Included in the shared 15% expanded-chat SFT pool; `User:` / `Cat:` pairs are parsed into turns |
-| Anime Girl Chat Dataset (English) | [coderian/anime-girl-chat-dataset-en](https://huggingface.co/datasets/coderian/anime-girl-chat-dataset-en) | CC BY 4.0 | Included in the shared 15% expanded-chat SFT pool; `user` / `anime_girl` columns are normalized |
-
 ## General conversation and instruction datasets
 
 | Dataset | Hugging Face repository | Publisher-stated terms / provenance | Preparation |
