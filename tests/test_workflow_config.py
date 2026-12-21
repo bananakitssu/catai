@@ -119,3 +119,29 @@ def test_hosted_base_corpus_budget_is_expanded_and_cache_is_invalidated() -> Non
     cache_key = "catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}"
     assert "catai-corpus-curated-v6-" not in workflow
     assert workflow.count(f"key: {cache_key}") >= len(blocks) + 1
+
+
+def test_hosted_workflow_supports_long_contexts_and_defaults_to_4096() -> None:
+    workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
+    sequence_options = re.search(
+        r"      sequence_length:\\n(?P<body>.*?)(?=\\n      max_tokens:)",
+        workflow,
+        re.DOTALL,
+    )
+    assert sequence_options is not None
+    body = sequence_options.group("body")
+    assert re.findall(r'^\\s+- "([0-9]+)"$', body, re.MULTILINE) == [
+        "512", "1024", "2048", "3072", "4096"
+    ]
+    assert 'default: "4096"' in body
+    assert "inputs.sequence_length || '4096'" in workflow
+    assert 'SEQUENCE_LENGTH"] not in {"512", "1024", "2048", "3072", "4096"}' in workflow
+
+    blocks = _base_training_blocks(workflow)
+    assert len(blocks) == 4
+    for name, block in blocks:
+        assert "2048|3072|4096) BASE_BATCH_SIZE=1 ;;" in block, name
+        assert ' --batch-size "$BASE_BATCH_SIZE" ' in block
+
+    assert workflow.count("SFT_BATCH_SIZE: ${{ (inputs.sequence_length == '2048'") == 2
+    assert workflow.count('--batch-size "$SFT_BATCH_SIZE"') == 2
