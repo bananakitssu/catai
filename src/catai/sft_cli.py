@@ -750,6 +750,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"epoch {epoch + 1}/{args.epochs}: train_loss={epoch_loss:.4f}", flush=True)
         if validation_loader is not None:
             validation_loss = evaluate_sft(model, validation_loader, device=device)
+            if not math.isfinite(validation_loss):
+                raise ValueError(f"SFT validation loss is not finite at epoch {epoch + 1}")
             if len(validation_losses) < epoch + 1:
                 validation_losses.append(validation_loss)
             else:
