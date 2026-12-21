@@ -99,7 +99,7 @@ def test_load_chat_dataset_excludes_other_named_assistant_transcripts(tmp_path):
         },
     ]
     dataset.write_text(
-        "\\n".join(json.dumps(record) for record in records) + "\\n",
+        "\n".join(json.dumps(record) for record in records) + "\n",
         encoding="utf-8",
     )
 
