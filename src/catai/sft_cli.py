@@ -549,6 +549,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.resume_from:
         resume_metadata = load_checkpoint_metadata(args.resume_from)
         saved_resume_config = resume_metadata.get("resume_config")
+        if resume_metadata.get("stage") != "sft-recovery":
+            raise ValueError("resume checkpoint is not a CatAI SFT recovery checkpoint")
         if not isinstance(saved_resume_config, dict):
             raise ValueError("resume checkpoint is missing its SFT configuration fingerprint")
         saved_config_without_epochs = dict(saved_resume_config)
@@ -565,8 +567,6 @@ def main(argv: list[str] | None = None) -> int:
                 "contents changed; only extending the planned epoch count is permitted"
             )
         resume_state = load_checkpoint_state(args.resume_from)
-        if resume_state.get("stage") != "sft-recovery":
-            raise ValueError("resume checkpoint is not a CatAI SFT recovery checkpoint")
         restored_step = load_checkpoint(args.resume_from, model, optimizer, map_location=device)
         base_step = int(resume_state.get("base_step", 0))
         expected_step = base_step + int(resume_state.get("total_steps", 0))
