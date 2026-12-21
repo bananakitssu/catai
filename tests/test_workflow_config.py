@@ -47,7 +47,7 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
             previous_artifact = (
                 "catai-base-recovery"
                 if index == 2
-                else f"catai-base-recovery{index - 2}"
+                else f"catai-base-recovery{index - 1}"
             )
             assert f"name: {previous_artifact}" in block
 
@@ -56,7 +56,7 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
             output_artifact = (
                 "catai-base-recovery"
                 if index == 1
-                else f"catai-base-recovery{index - 1}"
+                else f"catai-base-recovery{index}"
             )
             assert f"name: {output_artifact}" in block
         else:
