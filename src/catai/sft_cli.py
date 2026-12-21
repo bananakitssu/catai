@@ -17,7 +17,7 @@ from torch.utils.data import (
     random_split,
 )
 
-from .chat_dataset import PERSONALITY_SYSTEM_PROMPT, load_chat_dataset
+from .chat_dataset import DEFAULT_STATE, PERSONALITY_SYSTEM_PROMPT, load_chat_dataset, state_system_message
 from .checkpoint import (load_checkpoint, load_checkpoint_metadata, load_checkpoint_state, save_checkpoint)
 from .device import resolve_device
 from .model import CatAI
@@ -457,6 +457,9 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_sha256": sha256_files(source_paths),
         "personality_prompt_sha256": hashlib.sha256(
             PERSONALITY_SYSTEM_PROMPT.encode("utf-8")
+        ).hexdigest(),
+        "default_system_message_sha256": hashlib.sha256(
+            state_system_message(DEFAULT_STATE)["content"].encode("utf-8")
         ).hexdigest(),
     }
     dataset = (
