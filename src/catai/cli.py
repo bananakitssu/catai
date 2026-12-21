@@ -18,7 +18,7 @@ from .checkpoint import (
     save_checkpoint,
 )
 from .config import MODEL_PRESETS, ModelConfig, TrainingConfig
-from .corpus import tokenizer_and_tokens
+from .corpus import split_document_tokens, tokenizer_and_tokens
 from .dataset import TokenWindowDataset
 from .device import resolve_device
 from .model import CatAI
@@ -167,44 +167,9 @@ def main(argv: list[str] | None = None) -> int:
     validation_loader = None
     validation_dataset = None
     if config.validation_split > 0.0:
-        if tokenizer.eos_token_id is None:
-            raise ValueError(
-                "document-aware validation requires a tokenizer with an EOS token"
-            )
-        document_tokens: list[torch.Tensor] = []
-        document_start = 0
-        eos_positions = torch.where(tokens == tokenizer.eos_token_id)[0].tolist()
-        for eos_position in eos_positions:
-            document = tokens[document_start:eos_position + 1]
-            if document.numel() > 1:
-                document_tokens.append(document)
-            document_start = eos_position + 1
-        if document_start < tokens.numel():
-            trailing_document = tokens[document_start:]
-            if trailing_document.numel() > 1:
-                document_tokens.append(trailing_document)
-        if len(document_tokens) < 2:
-            raise ValueError(
-                "document-aware validation needs at least two EOS-delimited documents"
-            )
-        validation_document_count = max(
-            1, int(len(document_tokens) * config.validation_split)
+        train_tokens, validation_tokens = split_document_tokens(
+            tokens, tokenizer.eos_token_id, config.validation_split, args.seed
         )
-        if validation_document_count >= len(document_tokens):
-            raise ValueError("validation_split leaves no training documents")
-        permutation = torch.randperm(
-            len(document_tokens),
-            generator=torch.Generator().manual_seed(args.seed),
-        ).tolist()
-        validation_indices = set(permutation[:validation_document_count])
-        train_tokens = torch.cat([
-            document for index, document in enumerate(document_tokens)
-            if index not in validation_indices
-        ])
-        validation_tokens = torch.cat([
-            document for index, document in enumerate(document_tokens)
-            if index in validation_indices
-        ])
         train_dataset = TokenWindowDataset(
             train_tokens, sequence_length=args.sequence_length, stride=window_stride
         )
