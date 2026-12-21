@@ -43,7 +43,8 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
         if index == 1:
             assert "needs: test" in block
         else:
-            assert f"needs: [test, base_training{index - 1}]" in block
+            previous_job = "base_training" if index == 2 else f"base_training{index - 1}"
+            assert f"needs: [test, {previous_job}]" in block
             previous_artifact = (
                 "catai-base-recovery"
                 if index == 2
@@ -67,7 +68,7 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
     assert workflow.count("needs.base_training4.result == 'success'") == 2
     assert workflow.count("needs: [test, base_training4,") == 2
 
-def test_hosted_workflow_defaults_to_base_and_trains_on_approved_expansion() -> None:
+def test_hosted_workflow_defaults_to_small_and_trains_on_approved_expansion() -> None:
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
 
     model_options = re.search(
