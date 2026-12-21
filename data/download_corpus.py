@@ -696,8 +696,8 @@ def build_training_corpus(
     output: Path, *, target_chars: int, fineweb_edu_chars: int,
     snapshot: str, language: str, partition: str,
     max_documents: int | None, seed: int,
-    cosmopedia_chars: int = 100_000_000,
-    common_corpus_chars: int = 100_000_000,
+    cosmopedia_chars: int = 200_000_000,
+    common_corpus_chars: int = 200_000_000,
     common_corpus_max_documents: int = DEFAULT_COMMON_CORPUS_MAX_DOCUMENTS,
 ) -> None:
     """Build a round-robin mix of quality-filtered RedPajama, FineWeb, and new sources."""
@@ -802,10 +802,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Download a curated CatAI corpus")
     parser.add_argument("--dataset", choices=("redpajama-v2", "tinyshakespeare"), default="redpajama-v2")
     parser.add_argument("--output", type=Path, default=Path("data/corpus.txt"))
-    parser.add_argument("--target-chars", type=int, default=100_000_000)
+    parser.add_argument("--target-chars", type=int, default=200_000_000)
     parser.add_argument("--fineweb-edu-chars", type=int, default=15_000_000)
-    parser.add_argument("--cosmopedia-chars", type=int, default=100_000_000)
-    parser.add_argument("--common-corpus-chars", type=int, default=100_000_000)
+    parser.add_argument("--cosmopedia-chars", type=int, default=200_000_000)
+    parser.add_argument("--common-corpus-chars", type=int, default=200_000_000)
     parser.add_argument("--common-corpus-max-documents", type=int, default=DEFAULT_COMMON_CORPUS_MAX_DOCUMENTS)
     parser.add_argument("--snapshot", default=REDPAJAMA_DEFAULT_SNAPSHOT)
     parser.add_argument("--language", default=REDPAJAMA_DEFAULT_LANGUAGE)
