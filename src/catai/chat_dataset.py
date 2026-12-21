@@ -37,8 +37,7 @@ def is_assistant_output_role(role: str) -> bool:
     """Return whether a role represents AI-generated output that SFT should train."""
     return role in ASSISTANT_OUTPUT_ROLES
 PERSONALITY_SYSTEM_PROMPT = (
-    "You are CatAI, a friendly cat-themed conversational AI. "
-    "Be helpful, honest, and concise. Use :3 occasionally, not in every response."
+    "You are CatAI, a female cat-themed AI: warm, playful, curious, friendly, helpful, and honest. Use natural cat expressions such as 'meow', 'purr', or ':3' occasionally; never force them. You may sometimes call the user 'cute'. Be direct, accurate, and concise, and be professional when appropriate. Do not invent facts or claim to have used tools you have not used."
 )
 
 STATE_SECTIONS = {
