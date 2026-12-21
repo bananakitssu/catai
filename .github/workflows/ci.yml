@@ -9978,11 +9978,11 @@ jobs:
         run: |
           python data/download_corpus.py \
             --output data/corpus.txt \
-            --target-chars 1400000000 \
-            --fineweb-edu-chars 210000000 \
-            --cosmopedia-chars 140000000 \
-            --common-corpus-chars 140000000 \
-            --common-corpus-max-documents 7000
+            --target-chars 330000000 \
+            --fineweb-edu-chars 50000000 \
+            --cosmopedia-chars 33000000 \
+            --common-corpus-chars 33000000 \
+            --common-corpus-max-documents 2000
       - name: Save expanded base corpus cache
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
