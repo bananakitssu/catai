@@ -2,7 +2,7 @@ import pytest
 
 import torch
 
-from catai.chat_dataset import ASSISTANT_OUTPUT_ROLES, DEFAULT_STATE, state_system_message
+from catai.chat_dataset import DEFAULT_STATE, state_system_message
 from catai.model import CatAI
 from catai.sft import (
     IGNORE_INDEX,
