@@ -1,7 +1,7 @@
 # Expanded Hugging Face chat and emotion datasets
 
 CatAI's dataset-expansion job prepares a bounded, reproducible sample from the
-13 additional Hugging Face datasets selected for the November 2026 expansion.
+10 additional Hugging Face datasets selected for the November 2026 expansion.
 Normal `full` and `sft_only` runs prepare this data automatically and train on
 the approved chat subset. The separate `datasets_only` mode prepares the full
 shortlist without starting model training. The default sample cap is 1,000
