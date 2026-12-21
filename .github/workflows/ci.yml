@@ -655,7 +655,17 @@ jobs:
             --temperature 0.7 \
             --top-k 40 \
             --max-unk-fraction 0.10 \
+            --report catai-base-semantic-review.json \
             --device cpu
+
+      - name: Upload base semantic review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catai-base-semantic-review
+          path: catai-base-semantic-review.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload base checkpoint
         uses: actions/upload-artifact@v4
