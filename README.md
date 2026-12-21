@@ -111,7 +111,7 @@ used in the default workflow because of its non-commercial restrictions.
 
 ## Expanded Hugging Face chat and emotion datasets
 
-The `datasets_only` Actions mode remains available to inspect and download bounded samples from 13 additional Hugging Face datasets: three catgirl/persona chat datasets, general conversation and instruction datasets, and three emotion-recognition datasets. It writes separate approved-chat, research-chat, and emotion artifacts, plus a source/license manifest.
+The `datasets_only` Actions mode remains available to inspect and download bounded samples from 10 additional Hugging Face datasets: general conversation and instruction datasets, plus three emotion-recognition datasets. It writes separate approved-chat, research-chat, and emotion artifacts, plus a source/license manifest.
 
 Normal `full` and `sft_only` training runs now prepare the approved chat subset automatically and include it in SFT at a 15% target share. The SFT-specific artifact excludes UltraChat because the standard workflow already samples UltraChat separately. Research-only and emotion-classification data remain excluded from ordinary assistant-response training, and all records retain source/license provenance.
 
