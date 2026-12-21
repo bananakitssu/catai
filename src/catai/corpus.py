@@ -58,36 +58,44 @@ def _encode_prefix(
     if max_tokens < 1:
         raise ValueError("max_tokens must be positive when provided")
 
-    if isinstance(tokenizer, CharTokenizer):
-        # Each input character maps to exactly one token for this tokenizer.
-        token_ids = list(tokenizer.encode(text))
-    else:
-        token_ids = []
-        start = 0
-        while start < len(text):
-            end = min(start + chunk_chars, len(text))
-            if end < len(text) and not text[end - 1].isspace():
-                # Keep BPE merges stable by ending on whitespace when possible.
-                limit = min(len(text), start + chunk_chars * 2)
-                while end < limit and not text[end - 1].isspace():
-                    end += 1
-
-            token_ids.extend(tokenizer.encode(text[start:end]))
-            start = end
-
-    if len(token_ids) <= max_tokens:
-        return token_ids
+    token_ids: list[int] = []
+    start = 0
+    budget_boundary_reached = False
+    eos_boundary_found = False
     eos_token_id = tokenizer.eos_token_id
-    if eos_token_id is None:
-        return token_ids[:max_tokens]
-    for index in range(max_tokens - 1, len(token_ids)):
-        if token_ids[index] == eos_token_id:
-            return token_ids[:index + 1]
-    # If the budget is inside the final unclosed document, keep that document
-    # whole rather than appending an artificial EOS to a truncated prefix.
-    if eos_token_id in token_ids[:max_tokens]:
-        return token_ids
-    return token_ids[:max_tokens]
+    while start < len(text):
+        end = min(start + chunk_chars, len(text))
+        if end < len(text) and not text[end - 1].isspace():
+            # Keep BPE merges stable by ending on whitespace when possible.
+            limit = min(len(text), start + chunk_chars * 2)
+            while end < limit and not text[end - 1].isspace():
+                end += 1
+
+        previous_length = len(token_ids)
+        token_ids.extend(tokenizer.encode(text[start:end]))
+        start = end
+        if len(token_ids) < max_tokens:
+            continue
+
+        if eos_token_id is None:
+            del token_ids[max_tokens:]
+            break
+        boundary = max_tokens - 1
+        for index in range(max(boundary, previous_length), len(token_ids)):
+            if token_ids[index] == eos_token_id:
+                del token_ids[index + 1:]
+                eos_boundary_found = True
+                break
+        if eos_boundary_found:
+            break
+        budget_boundary_reached = True
+
+    if budget_boundary_reached and not eos_boundary_found:
+        # If the budget falls in an unclosed final document, keep that document
+        # whole. Marker-free corpora retain the historical hard token cap.
+        if eos_token_id is None or eos_token_id not in token_ids:
+            del token_ids[max_tokens:]
+    return token_ids
 
 
 def _read_tokenizer_inputs(
@@ -155,6 +163,7 @@ def _encode_prefix_tensor_from_file(
                 if tail:
                     chunk += "".join(tail)
 
+            previous_length = len(token_ids)
             token_ids.extend(tokenizer.encode(chunk))
             if max_tokens is None or len(token_ids) < max_tokens:
                 continue
@@ -165,7 +174,7 @@ def _encode_prefix_tensor_from_file(
                 del token_ids[max_tokens:]
                 break
             boundary = max_tokens - 1
-            for index in range(boundary, len(token_ids)):
+            for index in range(max(boundary, previous_length), len(token_ids)):
                 if token_ids[index] == eos_token_id:
                     del token_ids[index + 1:]
                     eos_boundary_found = True
