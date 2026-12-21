@@ -7,7 +7,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from .config import TrainingConfig
-from .training import train_epochs
+from .training import create_adamw, train_epochs
 
 
 def run_training(
@@ -19,11 +19,15 @@ def run_training(
     device: str | torch.device | None = None,
 ) -> list[float]:
     """Train a model using a shared configuration and return epoch losses."""
-    if device is not None:
-        model.to(torch.device(device))
+    target_device = (
+        torch.device(device)
+        if device is not None
+        else next(model.parameters()).device
+    )
+    model.to(target_device)
 
     if optimizer is None:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate)
+        optimizer = create_adamw(model.parameters(), config.learning_rate, target_device)
 
     return train_epochs(
         model,
