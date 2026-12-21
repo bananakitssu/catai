@@ -1438,6 +1438,8 @@ jobs:
             --output data/oasst_chat.jsonl \
             --max-examples "$CHAT_EXAMPLES" \
             --seed 42
+      - name: Merge CatAI personality SFT datasets
+        run: python data/merge_personality_datasets.py --instruction data/instruction_chat.jsonl --catgirl data/catgirl.jsonl --output data/combined_personality_chat.jsonl
       - name: Validate OASST1 and CatAI instruction datasets before SFT
         env:
           SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
