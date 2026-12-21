@@ -12,6 +12,7 @@ import torch
 from torch.utils.data import (
     ConcatDataset,
     DataLoader,
+    Subset,
     WeightedRandomSampler,
     random_split,
 )
@@ -387,6 +388,45 @@ def main(argv: list[str] | None = None) -> int:
         source_specs.append(("markdown", markdown_dataset, args.markdown_ratio))
     if gsm8k_dataset is not None:
         source_specs.append(("gsm8k", gsm8k_dataset, args.gsm8k_ratio))
+
+    # Remove exact serialized conversations duplicated across sources before
+    # splitting any source into train/validation, preventing cross-source leakage.
+    seen_examples: set[str] = set()
+    unique_source_specs = []
+    for source_name, source_dataset, source_ratio in source_specs:
+        unique_indices = []
+        for example_index in range(len(source_dataset)):
+            sample = source_dataset[example_index]
+            digest = hashlib.sha256(
+                sample["input_ids"].contiguous().numpy().tobytes()
+                + sample["labels"].contiguous().numpy().tobytes()
+            ).hexdigest()
+            if digest in seen_examples:
+                continue
+            seen_examples.add(digest)
+            unique_indices.append(example_index)
+        if unique_indices:
+            unique_source_specs.append((
+                source_name,
+                Subset(source_dataset, unique_indices),
+                source_ratio,
+            ))
+        else:
+            print(
+                f"WARNING: {source_name} contains only exact duplicates of earlier SFT sources; "
+                "excluding it from this run.",
+                flush=True,
+            )
+    if not unique_source_specs:
+        raise ValueError("SFT sources contain no unique training examples")
+    if len(unique_source_specs) != len(source_specs):
+        ratio_total = math.fsum(ratio for _, _, ratio in unique_source_specs)
+        source_specs = [
+            (name, source_dataset, ratio / ratio_total)
+            for name, source_dataset, ratio in unique_source_specs
+        ]
+    else:
+        source_specs = unique_source_specs
 
     dataset_sizes = {name: len(source_dataset) for name, source_dataset, _ in source_specs}
     sampling_ratios = {name: ratio for name, _, ratio in source_specs}
