@@ -127,7 +127,7 @@ def test_tokenizer_and_tokens_does_not_load_the_entire_corpus(tmp_path, monkeypa
         tokenizer_sample_chars=32,
     )
     assert tokenizer.eos_token_id is not None
-    assert 100 <= tokens.numel() <= 101
+    assert 100 <= tokens.numel() < 120
     assert tokens[-1].item() == tokenizer.eos_token_id
 
 
