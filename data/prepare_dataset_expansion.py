@@ -37,18 +37,6 @@ PAGE_INTERVAL_SECONDS = 0.75
 USER_AGENT = "CatAI-dataset-expansion/1.0"
 
 CHAT_SOURCES: dict[str, dict[str, str]] = {
-    "cat_v28": {
-        "repository": "Nix-ai/Cat-v2.8", "config": "default", "split": "train",
-        "license": "Apache-2.0", "bucket": "approved",
-    },
-    "catgirl_corpus": {
-        "repository": "Compactbot/catgirl-1m-corpus", "config": "default", "split": "train",
-        "license": "Apache-2.0", "bucket": "approved",
-    },
-    "anime_girl_chat": {
-        "repository": "coderian/anime-girl-chat-dataset-en", "config": "default", "split": "train",
-        "license": "CC-BY-4.0", "bucket": "approved",
-    },
     "openhermes": {
         "repository": "teknium/OpenHermes-2.5", "config": "default", "split": "train",
         "license": "Unknown/mixed; no top-level license declared on the dataset card",
@@ -102,7 +90,7 @@ EMOTION_LABELS_7 = ("anger", "fear", "joy", "love", "sadness", "surprise", "neut
 ROLE_ALIASES = {
     "human": "user", "prompter": "user", "usr": "user", "user": "user",
     "gpt": "assistant", "bot": "assistant", "sys": "system",
-    "assistant": "assistant", "cat": "assistant", "anime_girl": "assistant",
+    "assistant": "assistant", "cat": "assistant",
     "seeker": "user", "supporter": "assistant",
     "system": "system",
 }
@@ -173,32 +161,11 @@ def _chat_record(source: str, messages: list[dict[str, str]], spec: dict[str, st
     return record
 
 
-CAT_TURN_RE = re.compile(
-    r"(?:^|\n)\s*User:\s*(.*?)\s*\n\s*Cat:\s*(.*?)(?=(?:\n\s*User:)|\Z)",
-    flags=re.IGNORECASE | re.DOTALL,
-)
-
-
 def convert_chat_row(source: str, row: dict[str, Any],
                      spec: dict[str, str]) -> list[dict[str, Any]]:
-    """Convert one HF row; catgirl-corpus rows can contain multiple turn pairs."""
+    """Convert one row from the supported general chat datasets."""
     candidates: list[tuple[object, dict[str, Any] | None]] = []
-    if source == "cat_v28":
-        candidates.append((row.get("messages"), None))
-    elif source == "catgirl_corpus":
-        text = row.get("text")
-        if isinstance(text, str):
-            for user_text, assistant_text in CAT_TURN_RE.findall(text):
-                candidates.append(([
-                    {"role": "user", "content": user_text},
-                    {"role": "assistant", "content": assistant_text},
-                ], None))
-    elif source == "anime_girl_chat":
-        candidates.append(([
-            {"role": "user", "content": row.get("user", "")},
-            {"role": "assistant", "content": row.get("anime_girl", "")},
-        ], None))
-    elif source in {"openhermes", "wizardlm"}:
+    if source in {"openhermes", "wizardlm"}:
         candidates.append((row.get("conversations"), {
             "source": row.get("source"), "category": row.get("category"),
         }))
