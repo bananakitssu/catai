@@ -458,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     dataset = (
         ConcatDataset([source_dataset for _, source_dataset, _ in source_specs])
         if len(source_specs) > 1
-        else base_dataset
+        else source_specs[0][1]
     )
 
     train_parts = []
