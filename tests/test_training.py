@@ -106,3 +106,27 @@ def test_train_step_can_return_detached_loss_tensor():
     assert isinstance(loss, torch.Tensor)
     assert not loss.requires_grad
     assert loss.item() > 0
+
+
+def test_base_validation_loss_is_weighted_by_target_tokens(monkeypatch):
+    from torch import nn
+    from catai.training import evaluate
+
+    class MarkerModel(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.anchor = nn.Parameter(torch.zeros(()))
+
+        def forward(self, input_ids):
+            return input_ids[:, :1].float()
+
+    monkeypatch.setattr(
+        "catai.training.causal_language_model_loss",
+        lambda logits, targets: logits.mean(),
+    )
+    model = MarkerModel()
+    loss = evaluate(
+        model,
+        [torch.tensor([[2, 0]]), torch.tensor([[4, 0, 0, 0]])],
+    )
+    assert loss == 3.5
