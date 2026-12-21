@@ -12,16 +12,18 @@ import torch
 from torch.utils.data import (
     ConcatDataset,
     DataLoader,
+    Subset,
     WeightedRandomSampler,
     random_split,
 )
 
-from .chat_dataset import load_chat_dataset
+from .chat_dataset import DEFAULT_STATE, PERSONALITY_SYSTEM_PROMPT, load_chat_dataset, state_system_message
 from .checkpoint import (load_checkpoint, load_checkpoint_metadata, load_checkpoint_state, save_checkpoint)
 from .device import resolve_device
 from .model import CatAI
-from .sft import ChatSupervisedDataset, evaluate_sft, sft_train_step
+from .sft import IGNORE_INDEX, ChatSupervisedDataset, evaluate_sft, sft_train_step
 from .training import create_adamw
+from .integrity import sha256_files
 from .tokenizer import BPETokenizer, CharTokenizer
 
 
@@ -387,12 +389,83 @@ def main(argv: list[str] | None = None) -> int:
     if gsm8k_dataset is not None:
         source_specs.append(("gsm8k", gsm8k_dataset, args.gsm8k_ratio))
 
+    # Remove exact serialized conversations duplicated across sources before
+    # splitting any source into train/validation, preventing cross-source leakage.
+    seen_examples: set[str] = set()
+    unique_source_specs = []
+    for source_name, source_dataset, source_ratio in source_specs:
+        unique_indices = []
+        for example_index in range(len(source_dataset)):
+            sample = source_dataset[example_index]
+            digest = hashlib.sha256(
+                sample["input_ids"].contiguous().numpy().tobytes()
+                + sample["labels"].contiguous().numpy().tobytes()
+            ).hexdigest()
+            if digest in seen_examples:
+                continue
+            seen_examples.add(digest)
+            unique_indices.append(example_index)
+        if unique_indices:
+            unique_source_specs.append((
+                source_name,
+                Subset(source_dataset, unique_indices),
+                source_ratio,
+            ))
+        else:
+            print(
+                f"WARNING: {source_name} contains only exact duplicates of earlier SFT sources; "
+                "excluding it from this run.",
+                flush=True,
+            )
+    if not unique_source_specs:
+        raise ValueError("SFT sources contain no unique training examples")
+    if len(unique_source_specs) != len(source_specs):
+        ratio_total = math.fsum(ratio for _, _, ratio in unique_source_specs)
+        source_specs = [
+            (name, source_dataset, ratio / ratio_total)
+            for name, source_dataset, ratio in unique_source_specs
+        ]
+    else:
+        source_specs = unique_source_specs
+
     dataset_sizes = {name: len(source_dataset) for name, source_dataset, _ in source_specs}
     sampling_ratios = {name: ratio for name, _, ratio in source_specs}
+    source_paths = [args.dataset] + [
+        path for path in (
+            args.personality_dataset, args.emotion_dataset,
+            args.smol_smoltalk_dataset, args.blended_skill_talk_dataset,
+            args.ultrachat_dataset, args.expanded_chat_dataset,
+            args.markdown_dataset, args.gsm8k_dataset,
+        ) if path
+    ]
+    resume_config = {
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "learning_rate": args.learning_rate,
+        "grad_clip": args.grad_clip,
+        "validation_split": args.validation_split,
+        "patience": args.patience,
+        "sequence_length": sequence_length,
+        "seed": args.seed,
+        "precision": args.precision,
+        "device": str(device),
+        "samples_per_epoch": args.samples_per_epoch,
+        "max_validation_examples": args.max_validation_examples,
+        "sampling_ratios": sampling_ratios,
+        "dataset_sizes": dataset_sizes,
+        "base_checkpoint_sha256": sha256_files([args.base_checkpoint]),
+        "dataset_sha256": sha256_files(source_paths),
+        "personality_prompt_sha256": hashlib.sha256(
+            PERSONALITY_SYSTEM_PROMPT.encode("utf-8")
+        ).hexdigest(),
+        "default_system_message_sha256": hashlib.sha256(
+            state_system_message(DEFAULT_STATE)["content"].encode("utf-8")
+        ).hexdigest(),
+    }
     dataset = (
         ConcatDataset([source_dataset for _, source_dataset, _ in source_specs])
         if len(source_specs) > 1
-        else base_dataset
+        else source_specs[0][1]
     )
 
     train_parts = []
@@ -473,13 +546,32 @@ def main(argv: list[str] | None = None) -> int:
     stale_epochs = 0
     total_steps = 0
     resume_epoch_loss = 0.0
-    resume_epoch_batches = 0
+    resume_epoch_tokens = 0
     start_epoch = 0
     resume_batch = 0
     elapsed_before_run = 0.0
     saved_epoch_indices = None
     saved_next_batch_hash = None
     if args.resume_from:
+        resume_metadata = load_checkpoint_metadata(args.resume_from)
+        saved_resume_config = resume_metadata.get("resume_config")
+        if resume_metadata.get("stage") != "sft-recovery":
+            raise ValueError("resume checkpoint is not a CatAI SFT recovery checkpoint")
+        if not isinstance(saved_resume_config, dict):
+            raise ValueError("resume checkpoint is missing its SFT configuration fingerprint")
+        saved_config_without_epochs = dict(saved_resume_config)
+        current_config_without_epochs = dict(resume_config)
+        saved_epochs = int(saved_config_without_epochs.pop("epochs", 0))
+        current_epochs = int(current_config_without_epochs.pop("epochs", 0))
+        if (
+            saved_config_without_epochs != current_config_without_epochs
+            or saved_epochs < 1
+            or current_epochs < saved_epochs
+        ):
+            raise ValueError(
+                "resume sanity check failed: SFT settings, base checkpoint, or dataset "
+                "contents changed; only extending the planned epoch count is permitted"
+            )
         resume_state = load_checkpoint_state(args.resume_from)
         restored_step = load_checkpoint(args.resume_from, model, optimizer, map_location=device)
         base_step = int(resume_state.get("base_step", 0))
@@ -489,18 +581,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"resume sanity check failed: checkpoint step {restored_step} "
                 f"does not match saved training step {expected_step}"
             )
-        if int(resume_state.get("batch_size", args.batch_size)) != args.batch_size:
-            raise ValueError("resume sanity check failed: batch size changed")
-        if int(resume_state.get("seed", args.seed)) != args.seed:
-            raise ValueError("resume sanity check failed: training seed changed")
-        if int(resume_state.get("sequence_length", sequence_length)) != sequence_length:
-            raise ValueError("resume sanity check failed: sequence length changed")
-        if resume_state.get("dataset_sizes", dataset_sizes) != dataset_sizes:
-            raise ValueError("resume sanity check failed: SFT dataset sizes changed")
-        if resume_state.get("sampling_ratios", sampling_ratios) != sampling_ratios:
-            raise ValueError("resume sanity check failed: SFT sampling ratios changed")
         if int(resume_state.get("samples_per_epoch", samples_per_epoch)) != samples_per_epoch:
-            raise ValueError("resume sanity check failed: samples per epoch changed")
+            raise ValueError("resume sanity check failed: effective samples per epoch changed")
         start_epoch = int(resume_state.get("epoch_index", 0))
         resume_batch = int(resume_state.get("batch_index", 0))
         saved_epoch_indices = resume_state.get("epoch_indices")
@@ -517,10 +599,13 @@ def main(argv: list[str] | None = None) -> int:
         if elapsed_before_run < 0:
             raise ValueError("resume sanity check failed: elapsed training time is negative")
         resume_epoch_loss = float(resume_state.get("current_epoch_loss", 0.0))
-        resume_epoch_batches = int(resume_state.get("current_epoch_batches", 0))
+        resume_epoch_tokens = int(resume_state.get("current_epoch_tokens", 0))
         rng_state = resume_state.get("torch_rng_state")
         if rng_state is not None:
             torch.set_rng_state(rng_state)
+        cuda_rng_state = resume_state.get("torch_cuda_rng_state_all")
+        if cuda_rng_state is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(cuda_rng_state)
         print(
             f"Resuming at epoch {start_epoch + 1}, last completed batch {resume_batch}; "
             f"optimizer step {total_steps}.",
@@ -551,6 +636,9 @@ def main(argv: list[str] | None = None) -> int:
             "epoch_indices": epoch_indices if epoch_indices else None,
             "next_batch_hash": next_hash,
             "torch_rng_state": torch.get_rng_state(),
+            "torch_cuda_rng_state_all": (
+                torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+            ),
             "losses": losses,
             "validation_losses": validation_losses,
             "best_validation_loss": best_validation_loss,
@@ -561,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
             "total_steps": total_steps,
             "base_step": base_step,
             "current_epoch_loss": float(resume_epoch_loss.detach()) if isinstance(resume_epoch_loss, torch.Tensor) else resume_epoch_loss,
-            "current_epoch_batches": resume_epoch_batches,
+            "current_epoch_tokens": resume_epoch_tokens,
             "elapsed_training_seconds": elapsed_before_run + max(time.perf_counter() - started_at, 0.0),
             "batch_size": args.batch_size,
             "seed": args.seed,
@@ -574,7 +662,7 @@ def main(argv: list[str] | None = None) -> int:
             args.recovery_checkpoint, model, optimizer, step=base_step + total_steps,
             epoch=epoch_index, loss=losses[-1] if losses else None,
             metadata={"stage": "sft-recovery", "model": sft_model_metadata_for_resume(),
-                      "tokenizer": dict(tokenizer_metadata)},
+                      "tokenizer": dict(tokenizer_metadata), "resume_config": resume_config},
             extra_state=extra,
         )
 
@@ -606,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
         if not batches_for_epoch:
             raise ValueError("training dataset produced no batches")
         total_loss = resume_epoch_loss if epoch == start_epoch else 0.0
-        batches = resume_epoch_batches if epoch == start_epoch else 0
+        epoch_tokens = resume_epoch_tokens if epoch == start_epoch else 0
         first_batch = resume_batch if epoch == start_epoch else 0
         print(f"epoch {epoch + 1}/{args.epochs}", flush=True)
         if first_batch and saved_next_batch_hash:
@@ -631,16 +719,18 @@ def main(argv: list[str] | None = None) -> int:
                 "input_ids": torch.stack([train_dataset[i]["input_ids"] for i in indices]),
                 "labels": torch.stack([train_dataset[i]["labels"] for i in indices]),
             }
+            target_tokens = int(batch["labels"].ne(IGNORE_INDEX).sum().item())
             batch_input_ids = batch["input_ids"].to(device)
             batch_labels = batch["labels"].to(device)
-            total_loss += sft_train_step(
+            batch_loss = sft_train_step(
                 model, optimizer, batch_input_ids, batch_labels, grad_clip=args.grad_clip,
                 precision=args.precision, return_loss_tensor=True,
             )
-            batches += 1
+            total_loss += batch_loss * target_tokens
+            epoch_tokens += target_tokens
             total_steps += 1
             resume_epoch_loss = total_loss
-            resume_epoch_batches = batches
+            resume_epoch_tokens = epoch_tokens
             completed_batch = batch_offset + 1
             if completed_batch % args.checkpoint_every_batches == 0:
                 save_recovery(epoch, completed_batch, epoch_indices)
@@ -651,13 +741,13 @@ def main(argv: list[str] | None = None) -> int:
                 eta = remaining * elapsed / max(completed_total - start_epoch * total_batches, 1)
                 print(
                     f"  batch {completed_batch}/{len(batches_for_epoch)} "
-                    f"loss={(float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / max(batches, 1):.4f} ETA={eta:.0f}s",
+                    f"loss={(float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / max(epoch_tokens, 1):.4f} ETA={eta:.0f}s",
                     flush=True,
                 )
-        if batches == 0 and first_batch == 0:
-            raise ValueError("training dataset produced no batches")
-        if batches:
-            epoch_loss = (float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / batches
+        if epoch_tokens == 0 and first_batch == 0:
+            raise ValueError("training dataset produced no assistant target tokens")
+        if epoch_tokens:
+            epoch_loss = (float(total_loss.detach()) if isinstance(total_loss, torch.Tensor) else total_loss) / epoch_tokens
             if len(losses) < epoch + 1:
                 losses.append(epoch_loss)
             else:
@@ -665,6 +755,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"epoch {epoch + 1}/{args.epochs}: train_loss={epoch_loss:.4f}", flush=True)
         if validation_loader is not None:
             validation_loss = evaluate_sft(model, validation_loader, device=device)
+            if not math.isfinite(validation_loss):
+                raise ValueError(f"SFT validation loss is not finite at epoch {epoch + 1}")
             if len(validation_losses) < epoch + 1:
                 validation_losses.append(validation_loss)
             else:
@@ -680,12 +772,16 @@ def main(argv: list[str] | None = None) -> int:
                 stale_epochs += 1
                 if args.patience is not None and stale_epochs >= args.patience:
                     print(f"early stopping at epoch {epoch + 1}", flush=True)
+                    resume_batch = 0
+                    saved_epoch_indices = None
+                    resume_epoch_loss = 0.0
+                    resume_epoch_tokens = 0
                     save_recovery(epoch + 1, 0, [])
                     break
         resume_batch = 0
         saved_epoch_indices = None
         resume_epoch_loss = 0.0
-        resume_epoch_batches = 0
+        resume_epoch_tokens = 0
         save_recovery(epoch + 1, 0, [])
 
 

@@ -134,7 +134,7 @@ def test_numpy_forward_matches_pytorch_reference() -> None:
     np.testing.assert_allclose(actual, expected, rtol=2e-4, atol=2e-5)
 
 
-def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
+def test_cached_forward_matches_sliding_window_reference_without_recomputing_prefix() -> None:
     torch.manual_seed(12)
     tokenizer = CharTokenizer.default()
     model = CatAI(
@@ -165,7 +165,12 @@ def test_cached_forward_slides_window_without_recomputing_prefix() -> None:
             weights, metadata, [token], cache
         )
 
-    expected = inference_runtime._forward(weights, metadata, tokens[-8:])
+    # Retained KV entries preserve each token's earlier-layer context. The
+    # equivalent full-pass reference therefore applies a causal sliding mask
+    # across the complete stream, rather than restarting positions at tokens[-8:].
+    expected = inference_runtime._forward(
+        weights, metadata, tokens, sliding_window=metadata["max_seq_len"]
+    )
     np.testing.assert_allclose(cached_logits, expected, rtol=3e-4, atol=3e-5)
     assert cache["position"] == len(tokens)
     assert cache["length"] == metadata["max_seq_len"]
@@ -339,7 +344,7 @@ def test_generate_stream_accepts_native_tool_and_mcp_roles(
     monkeypatch.setattr(inference_runtime, "_evict_if_idle_locked", lambda now: None)
     monkeypatch.setattr(inference_runtime, "_load_model_locked", lambda: loaded)
     monkeypatch.setattr(inference_runtime, "_touch_model_locked", lambda: None)
-    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None: (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
+    monkeypatch.setattr(inference_runtime, "_forward_cached", lambda weights, model, tokens, cache=None, progress_callback=None: (progress_callback(1, 1) if progress_callback else None) or (np.zeros(len(vocabulary), dtype=np.float32), {"position": (cache["position"] if cache else 0) + len(tokens), "layers": []}))
     monkeypatch.setattr(inference_runtime, "_sample", lambda *args, **kwargs: next(generated_tokens))
 
     events = list(inference_runtime.generate_stream(
@@ -417,6 +422,7 @@ def test_runtime_default_system_prompt_matches_training_prompt() -> None:
     from catai.chat_dataset import DEFAULT_STATE, state_system_message
 
     assert inference_runtime.DEFAULT_SYSTEM_PROMPT == state_system_message(DEFAULT_STATE)["content"]
+    assert len(CharTokenizer.default().encode(inference_runtime.DEFAULT_SYSTEM_PROMPT)) < 767
 
 
 def test_runtime_message_serialization_matches_sft_eos_format() -> None:

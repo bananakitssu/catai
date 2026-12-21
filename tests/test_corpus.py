@@ -127,7 +127,7 @@ def test_tokenizer_and_tokens_does_not_load_the_entire_corpus(tmp_path, monkeypa
         tokenizer_sample_chars=32,
     )
     assert tokenizer.eos_token_id is not None
-    assert 100 <= tokens.numel() <= 101
+    assert 100 <= tokens.numel() < 120
     assert tokens[-1].item() == tokenizer.eos_token_id
 
 
@@ -155,3 +155,57 @@ def test_corpus_loader_reuses_checkpoint_tokenizer_without_relearning(tmp_path, 
     assert loaded_tokenizer == tokenizer
     assert tokenizer.decode(tokens.tolist()) == text.removesuffix(EOS_TOKEN)
     assert tokens[-1].item() == tokenizer.eos_token_id
+
+
+def test_token_budget_extends_through_the_document_eos(tmp_path):
+    from catai.corpus import tokenizer_and_tokens
+    from catai.tokenizer import EOS_TOKEN
+
+    path = tmp_path / "documents.txt"
+    first_document = "A" * 20
+    second_document = "B" * 30
+    path.write_text(
+        first_document + EOS_TOKEN + "\n" + second_document + EOS_TOKEN,
+        encoding="utf-8",
+    )
+
+    tokenizer, tokens = tokenizer_and_tokens(path, max_tokens=5)
+    decoded = tokenizer.decode(tokens.tolist())
+
+    assert decoded == first_document
+    assert tokens[-1].item() == tokenizer.eos_token_id
+
+
+def test_document_split_keeps_each_document_in_one_partition():
+    import torch
+
+    from catai.corpus import split_document_tokens
+
+    eos = 99
+    tokens = torch.tensor([1, 2, eos, 3, 4, 5, eos, 6, 7, eos, 8, 9, eos])
+    train, validation = split_document_tokens(tokens, eos, 0.25, seed=7)
+
+    train_documents = [part for part in train.tolist() if part == eos]
+    validation_documents = [part for part in validation.tolist() if part == eos]
+    assert len(train_documents) == 3
+    assert len(validation_documents) == 1
+    assert set(train.tolist()).isdisjoint(set(validation.tolist()) - {eos})
+    assert sorted(train.tolist() + validation.tolist()) == sorted(tokens.tolist())
+
+
+def test_load_tokens_finishes_the_current_document_when_budget_is_reached(tmp_path):
+    from catai.corpus import load_tokens
+    from catai.tokenizer import CharTokenizer, EOS_TOKEN
+
+    first_document = "A" * 20
+    path = tmp_path / "documents.txt"
+    path.write_text(
+        first_document + EOS_TOKEN + "\n" + ("B" * 30) + EOS_TOKEN,
+        encoding="utf-8",
+    )
+
+    tokenizer = CharTokenizer.default()
+    tokens = load_tokens(path, tokenizer, max_tokens=5)
+
+    assert tokenizer.decode(tokens) == first_document
+    assert tokens[-1] == tokenizer.eos_token_id

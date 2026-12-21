@@ -9,7 +9,7 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset
 
-from catai.chat_dataset import ALLOWED_ROLES, is_assistant_output_role
+from catai.chat_dataset import ALLOWED_ROLES, MULTI_AI_ROLES, is_assistant_output_role
 
 
 IGNORE_INDEX = -100
@@ -28,6 +28,8 @@ def chat_token_stream(
     if not callable(encode):
         raise TypeError("tokenizer must provide an encode method")
     eos_token_id = getattr(tokenizer, "eos_token_id", None)
+    if any(message.get("role") in MULTI_AI_ROLES for message in messages):
+        raise ValueError("SFT token streams must not contain other named AI assistants")
 
     token_ids: list[int] = []
     train_mask: list[bool] = []
@@ -92,8 +94,12 @@ class ChatSupervisedDataset(Dataset[dict[str, torch.Tensor]]):
         self.compacted_examples = 0
         self.skipped_overlength_examples = 0
         self.skipped_system_prompt_examples = 0
+        self.skipped_foreign_assistant_examples = 0
 
         for messages in examples:
+            if any(message.get("role") in MULTI_AI_ROLES for message in messages):
+                self.skipped_foreign_assistant_examples += 1
+                continue
             parts: list[dict[str, object]] = []
             for message in messages:
                 role = message.get("role")

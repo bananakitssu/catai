@@ -58,13 +58,12 @@ def _encode_prefix(
     if max_tokens < 1:
         raise ValueError("max_tokens must be positive when provided")
 
-    if isinstance(tokenizer, CharTokenizer):
-        # Each input character maps to exactly one token for this tokenizer.
-        return list(tokenizer.encode(text[:max_tokens]))
-
     token_ids: list[int] = []
     start = 0
-    while start < len(text) and len(token_ids) < max_tokens:
+    budget_boundary_reached = False
+    eos_boundary_found = False
+    eos_token_id = tokenizer.eos_token_id
+    while start < len(text):
         end = min(start + chunk_chars, len(text))
         if end < len(text) and not text[end - 1].isspace():
             # Keep BPE merges stable by ending on whitespace when possible.
@@ -72,11 +71,30 @@ def _encode_prefix(
             while end < limit and not text[end - 1].isspace():
                 end += 1
 
-        chunk_ids = tokenizer.encode(text[start:end])
-        remaining = max_tokens - len(token_ids)
-        token_ids.extend(chunk_ids[:remaining])
+        previous_length = len(token_ids)
+        token_ids.extend(tokenizer.encode(text[start:end]))
         start = end
+        if len(token_ids) < max_tokens:
+            continue
 
+        if eos_token_id is None:
+            del token_ids[max_tokens:]
+            break
+        boundary = max_tokens - 1
+        for index in range(max(boundary, previous_length), len(token_ids)):
+            if token_ids[index] == eos_token_id:
+                del token_ids[index + 1:]
+                eos_boundary_found = True
+                break
+        if eos_boundary_found:
+            break
+        budget_boundary_reached = True
+
+    if budget_boundary_reached and not eos_boundary_found:
+        # If the budget falls in an unclosed final document, keep that document
+        # whole. Marker-free corpora retain the historical hard token cap.
+        if eos_token_id is None or eos_token_id not in token_ids:
+            del token_ids[max_tokens:]
     return token_ids
 
 
@@ -122,8 +140,11 @@ def _encode_prefix_tensor_from_file(
     if token_ids.itemsize != 8:
         raise RuntimeError("the platform does not provide an 8-byte signed array type")
 
+    budget_boundary_reached = False
+    eos_boundary_found = False
+    eos_token_id = tokenizer.eos_token_id
     with Path(path).open("r", encoding=encoding) as source:
-        while max_tokens is None or len(token_ids) < max_tokens:
+        while True:
             chunk = source.read(chunk_chars)
             if not chunk:
                 break
@@ -142,13 +163,32 @@ def _encode_prefix_tensor_from_file(
                 if tail:
                     chunk += "".join(tail)
 
-            chunk_ids = tokenizer.encode(chunk)
-            if max_tokens is None:
-                token_ids.extend(chunk_ids)
-            else:
-                remaining = max_tokens - len(token_ids)
-                token_ids.extend(chunk_ids[:remaining])
+            previous_length = len(token_ids)
+            token_ids.extend(tokenizer.encode(chunk))
+            if max_tokens is None or len(token_ids) < max_tokens:
+                continue
 
+            # A token budget is a soft boundary: when the corpus has explicit
+            # document separators, finish the document containing the boundary.
+            if eos_token_id is None:
+                del token_ids[max_tokens:]
+                break
+            boundary = max_tokens - 1
+            for index in range(max(boundary, previous_length), len(token_ids)):
+                if token_ids[index] == eos_token_id:
+                    del token_ids[index + 1:]
+                    eos_boundary_found = True
+                    break
+            if eos_boundary_found:
+                break
+            budget_boundary_reached = True
+
+    if max_tokens is not None and budget_boundary_reached and not eos_boundary_found:
+        # If the final document has no closing marker, retain it whole instead
+        # of silently cutting it in the middle. A marker-free corpus falls back
+        # to a hard cap because it has no document boundaries to preserve.
+        if eos_token_id is None or eos_token_id not in token_ids:
+            del token_ids[max_tokens:]
     if not token_ids:
         raise ValueError("training corpus must contain at least one token")
     eos_token_id = tokenizer.eos_token_id
@@ -159,6 +199,55 @@ def _encode_prefix_tensor_from_file(
     # first allocating a Python int for every token or making another copy.
     return torch.frombuffer(token_ids, dtype=torch.int64)
 
+
+
+def split_document_tokens(
+    tokens: torch.Tensor,
+    eos_token_id: int | None,
+    validation_split: float,
+    seed: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Split a token stream by complete EOS-delimited documents, never windows."""
+    if tokens.ndim != 1:
+        raise ValueError("tokens must have shape (sequence,)")
+    if eos_token_id is None:
+        raise ValueError("document-aware splitting requires an EOS token")
+    if not 0.0 < validation_split < 1.0:
+        raise ValueError("validation_split must be in (0, 1)")
+    if seed < 0:
+        raise ValueError("seed must be non-negative")
+
+    documents: list[torch.Tensor] = []
+    start = 0
+    for position in torch.where(tokens == eos_token_id)[0].tolist():
+        document = tokens[start:position + 1]
+        if document.numel() > 1:
+            documents.append(document)
+        start = position + 1
+    if start < tokens.numel():
+        trailing = tokens[start:]
+        if trailing.numel() > 1:
+            documents.append(trailing)
+
+    if len(documents) < 2:
+        raise ValueError("document-aware splitting needs at least two EOS-delimited documents")
+    validation_count = max(1, int(len(documents) * validation_split))
+    if validation_count >= len(documents):
+        raise ValueError("validation_split leaves no training documents")
+
+    order = torch.randperm(
+        len(documents), generator=torch.Generator().manual_seed(seed)
+    ).tolist()
+    validation_indices = set(order[:validation_count])
+    train_tokens = torch.cat([
+        document for index, document in enumerate(documents)
+        if index not in validation_indices
+    ])
+    validation_tokens = torch.cat([
+        document for index, document in enumerate(documents)
+        if index in validation_indices
+    ])
+    return train_tokens, validation_tokens
 
 def tokenizer_and_tokens(
     path: str | Path,

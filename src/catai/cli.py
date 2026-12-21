@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import math
 import time
 
 import torch
-from torch.utils.data import random_split
 
 from .batching import make_dataloader
 from .checkpoint import (
@@ -17,10 +17,11 @@ from .checkpoint import (
     save_checkpoint,
 )
 from .config import MODEL_PRESETS, ModelConfig, TrainingConfig
-from .corpus import tokenizer_and_tokens
+from .corpus import split_document_tokens, tokenizer_and_tokens
 from .dataset import TokenWindowDataset
 from .device import resolve_device
 from .model import CatAI
+from .integrity import sha256_file
 from .tokenizer import tokenizer_from_metadata
 from .training import cosine_warmup_learning_rate, create_adamw, evaluate, train_step
 
@@ -162,25 +163,22 @@ def main(argv: list[str] | None = None) -> int:
         f"unk_tokens={unk_token_count:,} unk_fraction={unk_token_fraction:.4%}",
         flush=True,
     )
-    dataset = TokenWindowDataset(
-        tokens,
-        sequence_length=args.sequence_length,
-        stride=window_stride,
-    )
     validation_loader = None
+    validation_dataset = None
     if config.validation_split > 0.0:
-        validation_size = max(1, int(len(dataset) * config.validation_split))
-        train_size = len(dataset) - validation_size
-        if train_size < 1:
-            raise ValueError("validation_split leaves no training samples")
-        train_dataset, validation_dataset = random_split(
-            dataset,
-            [train_size, validation_size],
-            generator=torch.Generator().manual_seed(args.seed),
+        train_tokens, validation_tokens = split_document_tokens(
+            tokens, tokenizer.eos_token_id, config.validation_split, args.seed
+        )
+        train_dataset = TokenWindowDataset(
+            train_tokens, sequence_length=args.sequence_length, stride=window_stride
+        )
+        validation_dataset = TokenWindowDataset(
+            validation_tokens, sequence_length=args.sequence_length, stride=window_stride
         )
     else:
-        train_dataset = dataset
-        validation_dataset = None
+        train_dataset = TokenWindowDataset(
+            tokens, sequence_length=args.sequence_length, stride=window_stride
+        )
 
     if validation_dataset is not None:
         validation_loader = make_dataloader(
@@ -270,7 +268,11 @@ def main(argv: list[str] | None = None) -> int:
         "tokenizer_sample_chars": args.tokenizer_sample_chars,
         "max_tokens": config.max_tokens,
         "validation_split": config.validation_split,
+        "patience": config.patience,
+        "precision": args.precision,
+        "device": str(device),
         "seed": args.seed,
+        "corpus_sha256": sha256_file(args.corpus),
         "training_samples": len(train_dataset),
         "validation_samples": len(validation_dataset) if validation_dataset is not None else 0,
     }
@@ -279,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     validation_losses: list[float] = []
     best_validation_loss = float("inf")
     best_epoch = 0
+    best_model_state = None
     stale_epochs = 0
     base_step = 0
     total_steps = 0
@@ -287,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
     resume_batch = 0
     saved_epoch_indices = None
     resume_epoch_loss = 0.0
-    resume_epoch_batches = 0
+    resume_epoch_tokens = 0
     elapsed_before_run = 0.0
 
     if args.resume_from:
@@ -319,16 +322,20 @@ def main(argv: list[str] | None = None) -> int:
             resume_state.get("best_validation_loss", float("inf"))
         )
         best_epoch = int(resume_state.get("best_epoch", 0))
+        best_model_state = resume_state.get("best_model_state")
         stale_epochs = int(resume_state.get("stale_epochs", 0))
         total_tokens = int(resume_state.get("total_tokens", 0))
         elapsed_before_run = float(resume_state.get("elapsed_training_seconds", 0.0))
         if elapsed_before_run < 0:
             raise ValueError("resume sanity check failed: elapsed training time is negative")
         resume_epoch_loss = float(resume_state.get("current_epoch_loss", 0.0))
-        resume_epoch_batches = int(resume_state.get("current_epoch_batches", 0))
+        resume_epoch_tokens = int(resume_state.get("current_epoch_tokens", 0))
         rng_state = resume_state.get("torch_rng_state")
         if rng_state is not None:
             torch.set_rng_state(rng_state)
+        cuda_rng_state = resume_state.get("torch_cuda_rng_state_all")
+        if cuda_rng_state is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(cuda_rng_state)
         if start_epoch > config.epochs:
             raise ValueError("resume checkpoint is already beyond the requested epoch count")
         print(
@@ -369,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
         batch_index: int,
         epoch_indices: list[int] | None,
         current_epoch_loss: float,
-        current_epoch_batches: int,
+        current_epoch_tokens: int,
     ) -> None:
         if not args.recovery_checkpoint:
             return
@@ -379,16 +386,20 @@ def main(argv: list[str] | None = None) -> int:
             "batch_index": batch_index,
             "epoch_indices": epoch_indices,
             "torch_rng_state": torch.get_rng_state(),
+            "torch_cuda_rng_state_all": (
+                torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+            ),
             "losses": losses,
             "validation_losses": validation_losses,
             "best_validation_loss": best_validation_loss,
             "best_epoch": best_epoch,
+            "best_model_state": best_model_state,
             "stale_epochs": stale_epochs,
             "total_steps": total_steps,
             "total_tokens": total_tokens,
             "base_step": base_step,
             "current_epoch_loss": float(current_epoch_loss.detach()) if isinstance(current_epoch_loss, torch.Tensor) else current_epoch_loss,
-            "current_epoch_batches": current_epoch_batches,
+            "current_epoch_tokens": current_epoch_tokens,
             "elapsed_training_seconds": elapsed_before_run + max(time.perf_counter() - started_at, 0.0),
         }
         save_checkpoint(
@@ -426,11 +437,11 @@ def main(argv: list[str] | None = None) -> int:
         if epoch == start_epoch:
             first_batch = resume_batch
             epoch_loss = resume_epoch_loss
-            epoch_batches = resume_epoch_batches
+            epoch_tokens = resume_epoch_tokens
         else:
             first_batch = 0
             epoch_loss = 0.0
-            epoch_batches = 0
+            epoch_tokens = 0
         if first_batch < 0 or first_batch > len(batches_for_epoch):
             raise ValueError("resume sanity check failed: saved batch position is invalid")
 
@@ -447,13 +458,15 @@ def main(argv: list[str] | None = None) -> int:
             )
             for parameter_group in optimizer.param_groups:
                 parameter_group["lr"] = scheduled_lr
-            epoch_loss += train_step(
+            batch_loss = train_step(
                 model, optimizer, batch, grad_clip=config.grad_clip, precision=args.precision,
                 return_loss_tensor=True,
             )
-            epoch_batches += 1
+            target_tokens = batch.size(0) * (batch.size(1) - 1)
+            epoch_loss += batch_loss * target_tokens
+            epoch_tokens += target_tokens
             total_steps += 1
-            total_tokens += batch.numel() - batch.size(0)
+            total_tokens += target_tokens
             batches_this_run += 1
             completed_batch = batch_offset + 1
 
@@ -463,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
                     completed_batch,
                     epoch_indices,
                     epoch_loss,
-                    epoch_batches,
+                    epoch_tokens,
                 )
 
             if completed_batch % progress_interval == 0 or completed_batch == total_batches:
@@ -479,7 +492,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"  {progress} {percent:5.1f}% "
                     f"batch {completed_batch}/{total_batches}: "
-                    f"loss={float(epoch_loss.detach()) / epoch_batches if isinstance(epoch_loss, torch.Tensor) else epoch_loss / epoch_batches:.4f} "
+                    f"loss={float(epoch_loss.detach()) / epoch_tokens if isinstance(epoch_loss, torch.Tensor) else epoch_loss / epoch_tokens:.4f} "
                     f"tokens={total_tokens} tok/s={tokens_per_second:.1f} "
                     f"ETA={eta_seconds:.0f}s",
                     flush=True,
@@ -495,17 +508,17 @@ def main(argv: list[str] | None = None) -> int:
                     completed_batch,
                     epoch_indices,
                     epoch_loss,
-                    epoch_batches,
+                    epoch_tokens,
                 )
                 paused = True
                 break
 
         if paused:
             break
-        if epoch_batches == 0:
+        if epoch_tokens == 0:
             raise ValueError("training dataset produced no batches")
 
-        epoch_loss_value = (float(epoch_loss.detach()) if isinstance(epoch_loss, torch.Tensor) else epoch_loss) / epoch_batches
+        epoch_loss_value = (float(epoch_loss.detach()) if isinstance(epoch_loss, torch.Tensor) else epoch_loss) / epoch_tokens
         if len(losses) < epoch + 1:
             losses.append(epoch_loss_value)
         else:
@@ -518,6 +531,8 @@ def main(argv: list[str] | None = None) -> int:
         should_stop = False
         if validation_loader is not None:
             val_loss = evaluate(model, validation_loader, device=device)
+            if not math.isfinite(val_loss):
+                raise ValueError(f"validation loss is not finite at epoch {epoch + 1}")
             if len(validation_losses) < epoch + 1:
                 validation_losses.append(val_loss)
             else:
@@ -529,6 +544,7 @@ def main(argv: list[str] | None = None) -> int:
             if val_loss < best_validation_loss:
                 best_validation_loss = val_loss
                 best_epoch = epoch + 1
+                best_model_state = copy.deepcopy(model.state_dict())
                 stale_epochs = 0
                 print("  new best validation loss", flush=True)
             else:
@@ -541,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
         saved_epoch_indices = None
         resume_batch = 0
         resume_epoch_loss = 0.0
-        resume_epoch_batches = 0
+        resume_epoch_tokens = 0
 
         if should_stop:
             break
@@ -564,7 +580,11 @@ def main(argv: list[str] | None = None) -> int:
     if not losses:
         raise ValueError("training completed without producing an epoch loss")
     final_epoch = len(losses)
-    final_loss = losses[-1]
+    selected_epoch = best_epoch if best_model_state is not None else final_epoch
+    final_loss = losses[selected_epoch - 1]
+    if best_model_state is not None:
+        model.load_state_dict(best_model_state)
+        print(f"restored best validation checkpoint from epoch {best_epoch}", flush=True)
     elapsed = elapsed_before_run + max(time.perf_counter() - started_at, 1e-9)
     save_checkpoint(
         args.checkpoint,
@@ -585,7 +605,9 @@ def main(argv: list[str] | None = None) -> int:
                     best_validation_loss if validation_loader is not None else None
                 ),
                 "best_epoch": best_epoch if validation_loader is not None else None,
+                "selected_epoch": selected_epoch,
                 "seed": args.seed,
+                "corpus_sha256": resume_config["corpus_sha256"],
                 "total_steps": total_steps,
                 "total_tokens": total_tokens,
                 "document_eos_version": 1 if document_eos_count >= 2 else 0,

@@ -210,3 +210,34 @@ def test_character_budget_keeps_whole_document_when_no_sentence_end_is_found():
     text = "A long document without any sentence punctuation"
 
     assert _complete_sentence_chunk(text, 12) == text
+
+
+def test_corpus_mix_interleaves_by_character_share_not_document_count(tmp_path):
+    from data.download_corpus import _write_document, mix_corpus_files
+
+    long_source = tmp_path / "long.txt"
+    short_source = tmp_path / "short.txt"
+    long_manifest = tmp_path / "long.jsonl"
+    short_manifest = tmp_path / "short.jsonl"
+    with long_source.open("w", encoding="utf-8") as stream:
+        _write_document(stream, "L" * 90)
+    with short_source.open("w", encoding="utf-8") as stream:
+        for _ in range(9):
+            _write_document(stream, "S" * 10)
+    long_manifest.write_text(
+        '{"dataset":"long"}\n', encoding="utf-8"
+    )
+    short_manifest.write_text(
+        ('{"dataset":"short"}\n') * 9, encoding="utf-8"
+    )
+
+    output = tmp_path / "mixed.txt"
+    provenance = tmp_path / "mixed.jsonl"
+    mix_corpus_files(output, provenance, [
+        (long_source, long_manifest, {"dataset": "long"}),
+        (short_source, short_manifest, {"dataset": "short"}),
+    ])
+
+    records = [json.loads(line) for line in provenance.read_text(encoding="utf-8").splitlines()]
+    assert records[0]["dataset"] == "long"
+    assert all(record["dataset"] == "short" for record in records[1:])

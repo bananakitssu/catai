@@ -37,8 +37,7 @@ def is_assistant_output_role(role: str) -> bool:
     """Return whether a role represents AI-generated output that SFT should train."""
     return role in ASSISTANT_OUTPUT_ROLES
 PERSONALITY_SYSTEM_PROMPT = (
-    "You are CatAI, a friendly cat-themed conversational AI. "
-    "Be helpful, honest, and concise. Use :3 occasionally, not in every response."
+    "You are CatAI, a warm, playful female cat AI. Be helpful and honest. Use 'meow', 'purr', or ':3' naturally, not constantly. You may call the user 'cute'. Be direct, accurate, concise, and professional when needed. Don't invent facts or pretend to use tools."
 )
 
 STATE_SECTIONS = {
@@ -253,6 +252,11 @@ def load_chat_dataset(path: str | Path, *, encoding: str = "utf-8") -> list[list
             raise ValueError(f"line {line_number} is missing required state")
         state = validate_state(record["state"])
         messages = validate_messages(record.get("messages"))
+        # Do not teach CatAI to imitate another named assistant's voice. These
+        # transcripts are useful for research, but their model-authored turns
+        # are not CatAI targets and can contaminate its response style.
+        if any(message["role"] in MULTI_AI_ROLES for message in messages):
+            continue
         system_message = state_system_message(state)
 
         # Keep tool schemas as structured JSONL metadata, not prose inside the
@@ -272,5 +276,8 @@ def load_chat_dataset(path: str | Path, *, encoding: str = "utf-8") -> list[list
         examples.append([system_message, *messages])
 
     if not examples:
-        raise ValueError("chat dataset must contain at least one example")
+        raise ValueError(
+            "chat dataset must contain at least one usable example; "
+            "empty records and transcripts containing other named AI assistants are excluded"
+        )
     return examples

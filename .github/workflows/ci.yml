@@ -27,13 +27,16 @@ on:
         required: true
         default: bpe
       sequence_length:
-        description: "Base and SFT sequence length (default 1024; use 512 for faster/lower-memory experiments)"
+        description: "Base and SFT sequence length; default 4096 (1024 x 4)"
         type: choice
         options:
           - "512"
           - "1024"
+          - "2048"
+          - "3072"
+          - "4096"
         required: true
-        default: "1024"
+        default: "4096"
       max_tokens:
         description: "Pretraining token budget; default is 200M tokens for small"
         required: false
@@ -112,7 +115,7 @@ jobs:
           MODEL_SIZE: ${{ inputs.model_size || 'small' }}
           TRAINING_MODE: ${{ inputs.training_mode || 'full' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
         run: |
           python - <<'PY'
           import os
@@ -145,12 +148,11 @@ jobs:
               print(f"Training budget: {model_size}, {max_tokens:,} tokens, {tokens_per_parameter:.1f} tokens/parameter.")
           if os.environ["TOKENIZER"] not in {"bpe", "char"}:
               raise SystemExit("TOKENIZER must be 'bpe' or 'char'")
-          if os.environ["SEQUENCE_LENGTH"] not in {"512", "1024"}:
-              raise SystemExit("SEQUENCE_LENGTH must be 512 or 1024")
-          if os.environ["TOKENIZER"] == "char" and os.environ["SEQUENCE_LENGTH"] != "1024":
+          if os.environ["SEQUENCE_LENGTH"] not in {"512", "1024", "2048", "3072", "4096"}:
+              raise SystemExit("SEQUENCE_LENGTH must be 512, 1024, 2048, 3072, or 4096")
+          if os.environ["TOKENIZER"] == "char" and int(os.environ["SEQUENCE_LENGTH"]) < 1024:
               raise SystemExit(
-                  "The character tokenizer needs a 1024-token context for CatAI's "
-                  "state prompt; use BPE for the 512-token experiment."
+                  "The character tokenizer needs at least a 1024-token context for CatAI's state prompt."
               )
           print("Experiment inputs validated.")
           PY
@@ -395,17 +397,19 @@ jobs:
         env:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
           MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
           MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
           # At 1024 context, reduce batch size to keep the attention activation
           # footprint near the previous 16 x 512 configuration.
-          if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
-            BASE_BATCH_SIZE=4
-          else
-            BASE_BATCH_SIZE=16
-          fi
+          # Keep attention activation memory bounded as context grows.
+          case "$SEQUENCE_LENGTH" in
+            512) BASE_BATCH_SIZE=16 ;;
+            1024) BASE_BATCH_SIZE=4 ;;
+            2048|3072|4096) BASE_BATCH_SIZE=1 ;;
+            *) echo "Unsupported sequence length: $SEQUENCE_LENGTH" >&2; exit 1 ;;
+          esac
           python -m catai \
             --corpus data/corpus.txt \
             --checkpoint catai.pt \
@@ -470,15 +474,17 @@ jobs:
         env:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
           MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
           MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
-          if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
-            BASE_BATCH_SIZE=4
-          else
-            BASE_BATCH_SIZE=16
-          fi
+          # Keep attention activation memory bounded as context grows.
+          case "$SEQUENCE_LENGTH" in
+            512) BASE_BATCH_SIZE=16 ;;
+            1024) BASE_BATCH_SIZE=4 ;;
+            2048|3072|4096) BASE_BATCH_SIZE=1 ;;
+            *) echo "Unsupported sequence length: $SEQUENCE_LENGTH" >&2; exit 1 ;;
+          esac
           python -m catai \
             --corpus data/corpus.txt \
             --checkpoint catai.pt \
@@ -544,15 +550,17 @@ jobs:
         env:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
           MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
           MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
-          if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
-            BASE_BATCH_SIZE=4
-          else
-            BASE_BATCH_SIZE=16
-          fi
+          # Keep attention activation memory bounded as context grows.
+          case "$SEQUENCE_LENGTH" in
+            512) BASE_BATCH_SIZE=16 ;;
+            1024) BASE_BATCH_SIZE=4 ;;
+            2048|3072|4096) BASE_BATCH_SIZE=1 ;;
+            *) echo "Unsupported sequence length: $SEQUENCE_LENGTH" >&2; exit 1 ;;
+          esac
           python -m catai \
             --corpus data/corpus.txt \
             --checkpoint catai.pt \
@@ -618,15 +626,17 @@ jobs:
         env:
           BASE_EPOCHS: ${{ inputs.base_epochs || '1' }}
           TOKENIZER: ${{ inputs.tokenizer || 'bpe' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
           MAX_TOKENS: ${{ inputs.max_tokens || '200000000' }}
           MODEL_SIZE: ${{ inputs.model_size || 'small' }}
         run: |
-          if [[ "$SEQUENCE_LENGTH" == "1024" ]]; then
-            BASE_BATCH_SIZE=4
-          else
-            BASE_BATCH_SIZE=16
-          fi
+          # Keep attention activation memory bounded as context grows.
+          case "$SEQUENCE_LENGTH" in
+            512) BASE_BATCH_SIZE=16 ;;
+            1024) BASE_BATCH_SIZE=4 ;;
+            2048|3072|4096) BASE_BATCH_SIZE=1 ;;
+            *) echo "Unsupported sequence length: $SEQUENCE_LENGTH" >&2; exit 1 ;;
+          esac
           python -m catai \
             --corpus data/corpus.txt \
             --checkpoint catai.pt \
@@ -655,7 +665,17 @@ jobs:
             --temperature 0.7 \
             --top-k 40 \
             --max-unk-fraction 0.10 \
+            --report catai-base-semantic-review.json \
             --device cpu
+
+      - name: Upload base semantic review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catai-base-semantic-review
+          path: catai-base-semantic-review.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload base checkpoint
         uses: actions/upload-artifact@v4
@@ -1109,7 +1129,7 @@ jobs:
             --seed 42
       - name: Validate OASST1 and CatAI instruction datasets before SFT
         env:
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
         run: |
           python - <<'PY'
           import os
@@ -1184,7 +1204,8 @@ jobs:
         if: inputs.training_mode != 'prepare_sft_data'
         env:
           SFT_TOTAL_EPOCHS: ${{ inputs.sft_epochs || '3' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
+          SFT_BATCH_SIZE: ${{ (inputs.sequence_length == '2048' || inputs.sequence_length == '3072' || inputs.sequence_length == '4096') && '1' || '2' }}
         run: |
           SFT_STAGE_EPOCHS="$SFT_TOTAL_EPOCHS"
           if (( SFT_STAGE_EPOCHS > 2 )); then SFT_STAGE_EPOCHS=2; fi
@@ -1207,7 +1228,7 @@ jobs:
             --max-validation-examples 500 \
             --checkpoint catai-sft.pt \
             --epochs "$SFT_STAGE_EPOCHS" \
-            --batch-size 2 \
+            --batch-size "$SFT_BATCH_SIZE" \
             --learning-rate 2e-5 \
             --minimum-tokens-per-parameter 20 \
             --grad-clip 1.0 \
@@ -1405,7 +1426,7 @@ jobs:
             --seed 42
       - name: Validate OASST1 and CatAI instruction datasets before SFT
         env:
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
         run: |
           python - <<'PY'
           import os
@@ -1463,7 +1484,8 @@ jobs:
       - name: Supervised fine-tuning (SFT 2, remaining epochs + evaluation)
         env:
           SFT_EPOCHS: ${{ inputs.sft_epochs || '3' }}
-          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '1024' }}
+          SEQUENCE_LENGTH: ${{ inputs.sequence_length || '4096' }}
+          SFT_BATCH_SIZE: ${{ (inputs.sequence_length == '2048' || inputs.sequence_length == '3072' || inputs.sequence_length == '4096') && '1' || '2' }}
         run: |
           python -m catai.sft_cli \
             --base-checkpoint catai.pt \
@@ -1487,7 +1509,7 @@ jobs:
             --recovery-checkpoint catai-sft-recovery.pt \
             --checkpoint-every-batches 50 \
             --epochs "$SFT_EPOCHS" \
-            --batch-size 2 \
+            --batch-size "$SFT_BATCH_SIZE" \
             --learning-rate 2e-5 \
             --minimum-tokens-per-parameter 20 \
             --grad-clip 1.0 \

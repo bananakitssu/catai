@@ -2,7 +2,7 @@ import pytest
 
 import torch
 
-from catai.chat_dataset import ASSISTANT_OUTPUT_ROLES, DEFAULT_STATE, state_system_message
+from catai.chat_dataset import DEFAULT_STATE, state_system_message
 from catai.model import CatAI
 from catai.sft import (
     IGNORE_INDEX,
@@ -68,8 +68,8 @@ def test_chat_token_stream_masks_non_assistant_tokens():
     assert all(not enabled for enabled in mask[:10])
 
 
-@pytest.mark.parametrize("role", sorted(ASSISTANT_OUTPUT_ROLES))
-def test_chat_token_stream_trains_extended_assistant_roles(role):
+@pytest.mark.parametrize("role", ["assistant", "tool_call:assistant", "mcp_tool_call:assistant"])
+def test_chat_token_stream_trains_native_assistant_roles(role):
     tokenizer = CharTokenizer.default()
     tokens, mask = chat_token_stream(
         [
@@ -250,7 +250,8 @@ def test_chat_dataset_loads_and_validates_structured_state(tmp_path):
 
     examples = load_chat_dataset(path)
     assert examples[0][0]["role"] == "system"
-    assert examples[0][0]["content"].startswith("You are CatAI, a friendly cat-themed conversational AI.")
+    from catai.chat_dataset import PERSONALITY_SYSTEM_PROMPT
+    assert examples[0][0]["content"].startswith(PERSONALITY_SYSTEM_PROMPT)
     assert "CatAI internal state:" in examples[0][0]["content"]
     assert '"happiness":0.7' in examples[0][0]["content"]
 
@@ -319,6 +320,8 @@ def test_chat_dataset_preserves_state_system_prompt_when_truncated():
     tokenizer = CharTokenizer.default()
     messages = [
         state_system_message(DEFAULT_STATE),
+        {"role": "user", "content": "Old question. " * 100},
+        {"role": "assistant", "content": "Old answer. " * 100},
         {"role": "user", "content": "Hello"},
         {"role": "assistant", "content": "Hiii! :3"},
     ]
@@ -328,6 +331,7 @@ def test_chat_dataset_preserves_state_system_prompt_when_truncated():
         sequence_length=768,
     )
 
+    assert dataset.compacted_examples == 1
     sample = dataset[0]
     expected_prefix = tokenizer.encode(
         "<|system|>\n" + state_system_message(DEFAULT_STATE)["content"] + "\n"
@@ -435,3 +439,46 @@ def test_sft_train_step_can_return_detached_loss_tensor():
     assert isinstance(loss, torch.Tensor)
     assert not loss.requires_grad
     assert loss.item() > 0
+
+
+def test_sft_dataset_excludes_foreign_named_assistant_transcripts():
+    from catai.sft import ChatSupervisedDataset
+    from catai.tokenizer import CharTokenizer
+
+    examples = [
+        [
+            {"role": "system", "content": "System."},
+            {"role": "user", "content": "Hello."},
+            {"role": "assistant:Gemini", "content": "I am Gemini."},
+            {"role": "assistant", "content": "I am CatAI."},
+        ],
+        [
+            {"role": "system", "content": "System."},
+            {"role": "user", "content": "What is 2 + 2?"},
+            {"role": "assistant", "content": "4"},
+        ],
+    ]
+
+    dataset = ChatSupervisedDataset(
+        examples, CharTokenizer.default(), sequence_length=128
+    )
+
+    assert len(dataset) == 1
+    assert dataset.skipped_foreign_assistant_examples == 1
+
+
+@pytest.mark.parametrize(
+    "role",
+    ["assistant:Gemini", "assistant:Claude", "assistant:ChatGPT", "assistant:Qwen", "assistant:DeepSeek"],
+)
+def test_sft_token_stream_rejects_foreign_named_assistants(role):
+    import pytest
+
+    from catai.sft import chat_token_stream
+    from catai.tokenizer import CharTokenizer
+
+    with pytest.raises(ValueError, match="other named AI assistants"):
+        chat_token_stream([
+            {"role": "user", "content": "Hello."},
+            {"role": role, "content": "Foreign model output."},
+        ], CharTokenizer.default())

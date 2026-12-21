@@ -77,3 +77,33 @@ def test_load_chat_dataset_rejects_invalid_json(tmp_path):
 
     with pytest.raises(ValueError, match="invalid JSON on line 1"):
         load_chat_dataset(dataset)
+
+
+def test_load_chat_dataset_excludes_other_named_assistant_transcripts(tmp_path):
+    dataset = tmp_path / "mixed-assistant-chat.jsonl"
+    records = [
+        {
+            "state": DEFAULT_STATE,
+            "messages": [
+                {"role": "user", "content": "Hello"},
+                {"role": "assistant:Claude", "content": "I am Claude."},
+                {"role": "assistant", "content": "I am CatAI."},
+            ],
+        },
+        {
+            "state": DEFAULT_STATE,
+            "messages": [
+                {"role": "user", "content": "What is 2 + 2?"},
+                {"role": "assistant", "content": "4"},
+            ],
+        },
+    ]
+    dataset.write_text(
+        "\n".join(json.dumps(record) for record in records) + "\n",
+        encoding="utf-8",
+    )
+
+    examples = load_chat_dataset(dataset)
+
+    assert len(examples) == 1
+    assert examples[0][-1]["content"] == "4"

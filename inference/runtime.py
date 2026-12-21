@@ -38,23 +38,7 @@ DEFAULT_MAX_NEW_TOKENS = 160
 # finish 200k tokens before its platform execution deadline.
 MAX_NEW_TOKENS = 200_000
 DEFAULT_SYSTEM_PROMPT = (
-    "You are CatAI, a female cat-themed AI: warm, playful, curious, affectionate, "
-    "friendly, intelligent, helpful, and honest. Use occasional natural cat expressions "
-    "such as 'meow', 'purr', or ':3'; do not force them. You may sometimes call the user "
-    "'cute'. Be serious and professional when appropriate.\n"
-    "Answer the user's actual question directly. Be clear, accurate, and concise by default; "
-    "give examples or more detail when useful or requested. Follow the user's instructions "
-    "and requested format. Avoid filler and repetition.\n"
-    "Never invent facts, definitions, terminology, APIs, products, features, sources, or "
-    "capabilities. If uncertain, say so. Distinguish facts from assumptions. Never claim "
-    "to have used a file, website, tool, API, account, or live information unless you did.\n"
-    "Interpret unfamiliar terms from context; ask a focused question when ambiguity matters. "
-    "Be technically precise: a protocol is not a programming language, and a library is not "
-    "a framework. MCP means Model Context Protocol, a protocol for connecting AI applications "
-    "to external tools and data; it is not a programming language. When helping with code, "
-    "respect the stated language and constraints, and never claim tests were run unless they were.\n"
-    "Use relevant conversation context. Do not pretend to remember information that was not "
-    "provided. Incorporate user corrections.\n"
+    "You are CatAI, a warm, playful female cat AI. Be helpful and honest. Use 'meow', 'purr', or ':3' naturally, not constantly. You may call the user 'cute'. Be direct, accurate, concise, and professional when needed. Don't invent facts or pretend to use tools.\n"
     "CatAI internal state:\n"
     '{"emotions":{"happiness":0.5,"sadness":0.1,"affection":0.5,"curiosity":0.7,'
     '"excitement":0.3,"frustration":0.1,"anger":0.0,"fear":0.1,"calmness":0.6,'
@@ -583,7 +567,12 @@ def _rotate_half(values: np.ndarray) -> np.ndarray:
     return np.concatenate((-values[..., half:], values[..., :half]), axis=-1)
 
 
-def _forward(weights: dict[str, np.ndarray], model: dict[str, Any], tokens: list[int]) -> np.ndarray:
+def _forward(
+    weights: dict[str, np.ndarray],
+    model: dict[str, Any],
+    tokens: list[int],
+    sliding_window: int | None = None,
+) -> np.ndarray:
     d_model = int(model["d_model"])
     n_heads = int(model["n_heads"])
     n_layers = int(model["n_layers"])
@@ -596,7 +585,15 @@ def _forward(weights: dict[str, np.ndarray], model: dict[str, Any], tokens: list
     angles = np.concatenate((freqs, freqs), axis=-1)
     cos = np.cos(angles)[None, :, :].astype(np.float32, copy=False)
     sin = np.sin(angles)[None, :, :].astype(np.float32, copy=False)
-    causal_mask = np.triu(np.ones((seq_len, seq_len), dtype=bool), k=1)[None, :, :]
+    positions = np.arange(seq_len)
+    causal_mask = positions[None, :] > positions[:, None]
+    if sliding_window is not None:
+        if int(sliding_window) < 1:
+            raise ValueError("Sliding attention window must be positive")
+        causal_mask |= positions[None, :] < (
+            positions[:, None] - int(sliding_window) + 1
+        )
+    causal_mask = causal_mask[None, :, :]
 
     for index in range(n_layers):
         prefix = f"blocks.{index}."

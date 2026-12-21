@@ -20,12 +20,12 @@ def _base_training_blocks(workflow: str) -> list[tuple[str, str]]:
     return blocks
 
 
-def test_hosted_base_training_is_a_128_stage_recovery_chain() -> None:
+def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
     blocks = _base_training_blocks(workflow)
 
-    expected_names = ["base_training"] + [
-        f"base_training{index}" for index in range(2, 129)
+    expected_names = [
+        "base_training", "base_training2", "base_training3", "base_training4"
     ]
     assert [name for name, _ in blocks] == expected_names
 
@@ -41,8 +41,10 @@ def test_hosted_base_training_is_a_128_stage_recovery_chain() -> None:
         assert "timeout-minutes: 360" in block
 
         if index == 1:
-            assert "--max-batches-per-run-fraction 0.0078125" in block
+            assert "needs: test" in block
         else:
+            previous_job = "base_training" if index == 2 else f"base_training{index - 1}"
+            assert f"needs: [test, {previous_job}]" in block
             previous_artifact = (
                 "catai-base-recovery"
                 if index == 2
@@ -50,8 +52,8 @@ def test_hosted_base_training_is_a_128_stage_recovery_chain() -> None:
             )
             assert f"name: {previous_artifact}" in block
 
-        if index < 128:
-            assert "--max-batches-per-run-fraction 0.0078125" in block
+        if index < 4:
+            assert "--max-batches-per-run-fraction 0.25" in block
             output_artifact = (
                 "catai-base-recovery"
                 if index == 1
@@ -59,16 +61,14 @@ def test_hosted_base_training_is_a_128_stage_recovery_chain() -> None:
             )
             assert f"name: {output_artifact}" in block
         else:
-            assert "needs: [test, base_training127]" in block
             assert "--max-batches-per-run-fraction" not in block
             assert "scripts/evaluate_base.py" in block
             assert "name: catai-base-checkpoint" in block
 
-    assert workflow.count("needs.base_training128.result == 'success'") == 2
-    assert workflow.count("needs: [test, base_training128,") == 2
+    assert workflow.count("needs.base_training4.result == 'success'") == 2
+    assert workflow.count("needs: [test, base_training4,") == 2
 
-
-def test_hosted_workflow_defaults_to_base_and_trains_on_approved_expansion() -> None:
+def test_hosted_workflow_defaults_to_small_and_trains_on_approved_expansion() -> None:
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
 
     model_options = re.search(
@@ -78,9 +78,9 @@ def test_hosted_workflow_defaults_to_base_and_trains_on_approved_expansion() -> 
     )
     assert model_options is not None
     body = model_options.group("body")
-    assert "default: base" in body
-    assert 'description: "Hosted CI supports tiny, small, and base.' in body
-    assert re.search(r"options:\n\s+- tiny\n\s+- small\n\s+- base", body)
+    assert "default: small" in body
+    assert 'description: "Hosted CI supports tiny and small.' in body
+    assert re.search(r"options:\n\s+- tiny\n\s+- small", body)
     assert "- medium" not in body
 
     assert "data/expanded_sft_chat.jsonl" in workflow
@@ -96,11 +96,11 @@ def test_hosted_base_corpus_budget_is_expanded_and_cache_is_invalidated() -> Non
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
     blocks = _base_training_blocks(workflow)
     expected_arguments = (
-        "--target-chars 1400000000",
-        "--fineweb-edu-chars 210000000",
-        "--cosmopedia-chars 140000000",
-        "--common-corpus-chars 140000000",
-        "--common-corpus-max-documents 7000",
+        "--target-chars 330000000",
+        "--fineweb-edu-chars 50000000",
+        "--cosmopedia-chars 33000000",
+        "--common-corpus-chars 33000000",
+        "--common-corpus-max-documents 2000",
     )
 
     for name, block in blocks:
@@ -116,6 +116,32 @@ def test_hosted_base_corpus_budget_is_expanded_and_cache_is_invalidated() -> Non
     for argument in expected_arguments:
         assert argument in expansion.group("body")
 
-    cache_key = "catai-corpus-curated-v6-${{ hashFiles('data/download_corpus.py') }}"
-    assert "catai-corpus-curated-v4-" not in workflow
+    cache_key = "catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}"
+    assert "catai-corpus-curated-v6-" not in workflow
     assert workflow.count(f"key: {cache_key}") >= len(blocks) + 1
+
+
+def test_hosted_workflow_supports_long_contexts_and_defaults_to_4096() -> None:
+    workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
+    sequence_options = re.search(
+        r"      sequence_length:\n(?P<body>.*?)(?=\n      max_tokens:)",
+        workflow,
+        re.DOTALL,
+    )
+    assert sequence_options is not None
+    body = sequence_options.group("body")
+    assert re.findall(r'^\s+- "([0-9]+)"$', body, re.MULTILINE) == [
+        "512", "1024", "2048", "3072", "4096"
+    ]
+    assert 'default: "4096"' in body
+    assert "inputs.sequence_length || '4096'" in workflow
+    assert 'SEQUENCE_LENGTH"] not in {"512", "1024", "2048", "3072", "4096"}' in workflow
+
+    blocks = _base_training_blocks(workflow)
+    assert len(blocks) == 4
+    for name, block in blocks:
+        assert "2048|3072|4096) BASE_BATCH_SIZE=1 ;;" in block, name
+        assert '--batch-size "$BASE_BATCH_SIZE"' in block
+
+    assert workflow.count("SFT_BATCH_SIZE:") == 2
+    assert workflow.count('--batch-size "$SFT_BATCH_SIZE"') == 2
