@@ -26,8 +26,12 @@ def test_train_epoch_weights_final_batch_by_target_token_count(monkeypatch):
         "train_step",
         lambda model, optimizer, tokens, grad_clip=None: float(tokens[0, 0]),
     )
+    class DummyModel:
+        def train(self):
+            pass
+
     loss = training.train_epoch(
-        object(),
+        DummyModel(),
         object(),
         [torch.tensor([[2, 0]]), torch.tensor([[4, 0, 0, 0]])],
     )
