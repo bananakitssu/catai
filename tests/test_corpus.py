@@ -155,3 +155,39 @@ def test_corpus_loader_reuses_checkpoint_tokenizer_without_relearning(tmp_path, 
     assert loaded_tokenizer == tokenizer
     assert tokenizer.decode(tokens.tolist()) == text.removesuffix(EOS_TOKEN)
     assert tokens[-1].item() == tokenizer.eos_token_id
+
+
+def test_token_budget_extends_through_the_document_eos(tmp_path):
+    from catai.corpus import tokenizer_and_tokens
+    from catai.tokenizer import EOS_TOKEN
+
+    path = tmp_path / "documents.txt"
+    first_document = "A" * 20
+    second_document = "B" * 30
+    path.write_text(
+        first_document + EOS_TOKEN + "\\n" + second_document + EOS_TOKEN,
+        encoding="utf-8",
+    )
+
+    tokenizer, tokens = tokenizer_and_tokens(path, max_tokens=5)
+    decoded = tokenizer.decode(tokens.tolist())
+
+    assert decoded == first_document
+    assert tokens[-1].item() == tokenizer.eos_token_id
+
+
+def test_document_split_keeps_each_document_in_one_partition():
+    import torch
+
+    from catai.corpus import split_document_tokens
+
+    eos = 99
+    tokens = torch.tensor([1, 2, eos, 3, 4, 5, eos, 6, 7, eos, 8, 9, eos])
+    train, validation = split_document_tokens(tokens, eos, 0.25, seed=7)
+
+    train_documents = [part for part in train.tolist() if part == eos]
+    validation_documents = [part for part in validation.tolist() if part == eos]
+    assert len(train_documents) == 3
+    assert len(validation_documents) == 1
+    assert set(train.tolist()).isdisjoint(set(validation.tolist()) - {eos}) is False
+    assert sorted(train.tolist() + validation.tolist()) == sorted(tokens.tolist())
