@@ -46,6 +46,23 @@ def _write_document(destination: TextIO, text: str) -> None:
     destination.write(text.rstrip() + "\n" + DOCUMENT_EOS_MARKER + "\n\n")
 
 
+
+def _complete_sentence_chunk(text: str, max_chars: int) -> str:
+    """Keep the character budget soft: extend an over-limit chunk to sentence end.
+
+    If the document has no detectable sentence terminator after the budget,
+    keep the complete document rather than introducing a mid-sentence cut.
+    """
+    if max_chars <= 0:
+        return ""
+    if len(text) <= max_chars:
+        return text
+
+    sentence_end = re.search(r"[.!?]+[\\\"'”’)}\\]]*(?=\\s|$)", text[max_chars - 1:])
+    if sentence_end is None:
+        return text
+    return text[:max_chars - 1 + sentence_end.end()]
+
 def _scores(signal_map: dict, name: str) -> list[float]:
     entries = signal_map.get(name)
     if not isinstance(entries, list):
@@ -267,7 +284,7 @@ def download_redpajama(
             for text in selected:
                 if chars >= target_chars or (max_documents is not None and docs >= max_documents):
                     break
-                chunk = text[:target_chars - chars]
+                chunk = _complete_sentence_chunk(text, target_chars - chars)
                 if len(chunk.split()) < 10:
                     continue
                 _write_document(destination, chunk)
@@ -318,7 +335,7 @@ def download_fineweb_edu(
             ):
                 rejected += 1
                 continue
-            chunk = text.strip()[:target_chars - chars]
+            chunk = _complete_sentence_chunk(text.strip(), target_chars - chars)
             if not chunk:
                 break
             _write_document(destination, chunk)
@@ -434,7 +451,7 @@ def download_cosmopedia(
                 )
                 if remaining <= 0:
                     break
-                chunk = normalized[:remaining]
+                chunk = _complete_sentence_chunk(normalized, remaining)
                 if len(chunk.split()) < 20:
                     subset_rejected += 1
                     continue
@@ -538,7 +555,7 @@ def download_common_corpus(
             remaining = target_chars - chars
             if remaining <= 0:
                 break
-            chunk = normalized[:remaining]
+            chunk = _complete_sentence_chunk(normalized, remaining)
             if len(chunk.split()) < 30:
                 rejected_text += 1
                 continue
