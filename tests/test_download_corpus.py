@@ -191,3 +191,22 @@ def test_common_corpus_document_limit_default_is_expanded(monkeypatch, tmp_path)
     assert function_default == 7_000
     assert downloader_default == 7_000
     assert captured["common_corpus_max_documents"] == 7_000
+
+
+
+def test_character_budget_extends_to_the_end_of_the_current_sentence():
+    from data.download_corpus import _complete_sentence_chunk
+
+    text = "A complete first sentence. The second sentence continues beyond the limit! Third sentence."
+
+    assert _complete_sentence_chunk(text, 35) == "A complete first sentence. The second sentence continues beyond the limit!"
+    assert _complete_sentence_chunk(text, len(text)) == text
+    assert _complete_sentence_chunk(text, 0) == ""
+
+
+def test_character_budget_keeps_whole_document_when_no_sentence_end_is_found():
+    from data.download_corpus import _complete_sentence_chunk
+
+    text = "A long document without any sentence punctuation"
+
+    assert _complete_sentence_chunk(text, 12) == text
