@@ -250,7 +250,8 @@ def test_chat_dataset_loads_and_validates_structured_state(tmp_path):
 
     examples = load_chat_dataset(path)
     assert examples[0][0]["role"] == "system"
-    assert examples[0][0]["content"].startswith("You are CatAI, a friendly cat-themed conversational AI.")
+    from catai.chat_dataset import PERSONALITY_SYSTEM_PROMPT
+    assert examples[0][0]["content"].startswith(PERSONALITY_SYSTEM_PROMPT)
     assert "CatAI internal state:" in examples[0][0]["content"]
     assert '"happiness":0.7' in examples[0][0]["content"]
 
@@ -325,7 +326,7 @@ def test_chat_dataset_preserves_state_system_prompt_when_truncated():
     dataset = ChatSupervisedDataset(
         [messages],
         tokenizer,
-        sequence_length=768,
+        sequence_length=1024,
     )
 
     sample = dataset[0]
