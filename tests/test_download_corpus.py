@@ -225,10 +225,10 @@ def test_corpus_mix_interleaves_by_character_share_not_document_count(tmp_path):
         for _ in range(9):
             _write_document(stream, "S" * 10)
     long_manifest.write_text(
-        '{"dataset":"long"}\\n', encoding="utf-8"
+        '{"dataset":"long"}\n', encoding="utf-8"
     )
     short_manifest.write_text(
-        ('{"dataset":"short"}\\n') * 9, encoding="utf-8"
+        ('{"dataset":"short"}\n') * 9, encoding="utf-8"
     )
 
     output = tmp_path / "mixed.txt"
