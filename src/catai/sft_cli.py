@@ -547,10 +547,21 @@ def main(argv: list[str] | None = None) -> int:
     saved_next_batch_hash = None
     if args.resume_from:
         resume_metadata = load_checkpoint_metadata(args.resume_from)
-        if resume_metadata.get("resume_config") != resume_config:
+        saved_resume_config = resume_metadata.get("resume_config")
+        if not isinstance(saved_resume_config, dict):
+            raise ValueError("resume checkpoint is missing its SFT configuration fingerprint")
+        saved_config_without_epochs = dict(saved_resume_config)
+        current_config_without_epochs = dict(resume_config)
+        saved_epochs = int(saved_config_without_epochs.pop("epochs", 0))
+        current_epochs = int(current_config_without_epochs.pop("epochs", 0))
+        if (
+            saved_config_without_epochs != current_config_without_epochs
+            or saved_epochs < 1
+            or current_epochs < saved_epochs
+        ):
             raise ValueError(
-                "resume sanity check failed: SFT configuration, base checkpoint, "
-                "or dataset contents changed"
+                "resume sanity check failed: SFT settings, base checkpoint, or dataset "
+                "contents changed; only extending the planned epoch count is permitted"
             )
         resume_state = load_checkpoint_state(args.resume_from)
         if resume_state.get("stage") != "sft-recovery":
