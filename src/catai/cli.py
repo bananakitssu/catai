@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import math
 import time
 
@@ -21,6 +22,7 @@ from .corpus import tokenizer_and_tokens
 from .dataset import TokenWindowDataset
 from .device import resolve_device
 from .model import CatAI
+from .integrity import sha256_file
 from .tokenizer import tokenizer_from_metadata
 from .training import cosine_warmup_learning_rate, create_adamw, evaluate, train_step
 
@@ -162,25 +164,57 @@ def main(argv: list[str] | None = None) -> int:
         f"unk_tokens={unk_token_count:,} unk_fraction={unk_token_fraction:.4%}",
         flush=True,
     )
-    dataset = TokenWindowDataset(
-        tokens,
-        sequence_length=args.sequence_length,
-        stride=window_stride,
-    )
     validation_loader = None
+    validation_dataset = None
     if config.validation_split > 0.0:
-        validation_size = max(1, int(len(dataset) * config.validation_split))
-        train_size = len(dataset) - validation_size
-        if train_size < 1:
-            raise ValueError("validation_split leaves no training samples")
-        train_dataset, validation_dataset = random_split(
-            dataset,
-            [train_size, validation_size],
+        if tokenizer.eos_token_id is None:
+            raise ValueError(
+                "document-aware validation requires a tokenizer with an EOS token"
+            )
+        document_tokens: list[torch.Tensor] = []
+        document_start = 0
+        eos_positions = torch.where(tokens == tokenizer.eos_token_id)[0].tolist()
+        for eos_position in eos_positions:
+            document = tokens[document_start:eos_position + 1]
+            if document.numel() > 1:
+                document_tokens.append(document)
+            document_start = eos_position + 1
+        if document_start < tokens.numel():
+            trailing_document = tokens[document_start:]
+            if trailing_document.numel() > 1:
+                document_tokens.append(trailing_document)
+        if len(document_tokens) < 2:
+            raise ValueError(
+                "document-aware validation needs at least two EOS-delimited documents"
+            )
+        validation_document_count = max(
+            1, int(len(document_tokens) * config.validation_split)
+        )
+        if validation_document_count >= len(document_tokens):
+            raise ValueError("validation_split leaves no training documents")
+        permutation = torch.randperm(
+            len(document_tokens),
             generator=torch.Generator().manual_seed(args.seed),
+        ).tolist()
+        validation_indices = set(permutation[:validation_document_count])
+        train_tokens = torch.cat([
+            document for index, document in enumerate(document_tokens)
+            if index not in validation_indices
+        ])
+        validation_tokens = torch.cat([
+            document for index, document in enumerate(document_tokens)
+            if index in validation_indices
+        ])
+        train_dataset = TokenWindowDataset(
+            train_tokens, sequence_length=args.sequence_length, stride=window_stride
+        )
+        validation_dataset = TokenWindowDataset(
+            validation_tokens, sequence_length=args.sequence_length, stride=window_stride
         )
     else:
-        train_dataset = dataset
-        validation_dataset = None
+        train_dataset = TokenWindowDataset(
+            tokens, sequence_length=args.sequence_length, stride=window_stride
+        )
 
     if validation_dataset is not None:
         validation_loader = make_dataloader(
@@ -271,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
         "max_tokens": config.max_tokens,
         "validation_split": config.validation_split,
         "seed": args.seed,
+        "corpus_sha256": sha256_file(args.corpus),
         "training_samples": len(train_dataset),
         "validation_samples": len(validation_dataset) if validation_dataset is not None else 0,
     }
@@ -279,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     validation_losses: list[float] = []
     best_validation_loss = float("inf")
     best_epoch = 0
+    best_model_state = None
     stale_epochs = 0
     base_step = 0
     total_steps = 0
@@ -319,6 +355,7 @@ def main(argv: list[str] | None = None) -> int:
             resume_state.get("best_validation_loss", float("inf"))
         )
         best_epoch = int(resume_state.get("best_epoch", 0))
+        best_model_state = resume_state.get("best_model_state")
         stale_epochs = int(resume_state.get("stale_epochs", 0))
         total_tokens = int(resume_state.get("total_tokens", 0))
         elapsed_before_run = float(resume_state.get("elapsed_training_seconds", 0.0))
@@ -383,6 +420,7 @@ def main(argv: list[str] | None = None) -> int:
             "validation_losses": validation_losses,
             "best_validation_loss": best_validation_loss,
             "best_epoch": best_epoch,
+            "best_model_state": best_model_state,
             "stale_epochs": stale_epochs,
             "total_steps": total_steps,
             "total_tokens": total_tokens,
@@ -529,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
             if val_loss < best_validation_loss:
                 best_validation_loss = val_loss
                 best_epoch = epoch + 1
+                best_model_state = copy.deepcopy(model.state_dict())
                 stale_epochs = 0
                 print("  new best validation loss", flush=True)
             else:
@@ -564,7 +603,15 @@ def main(argv: list[str] | None = None) -> int:
     if not losses:
         raise ValueError("training completed without producing an epoch loss")
     final_epoch = len(losses)
-    final_loss = losses[-1]
+    selected_epoch = best_epoch if best_model_state is not None else final_epoch
+    final_loss = (
+        validation_losses[selected_epoch - 1]
+        if best_model_state is not None
+        else losses[-1]
+    )
+    if best_model_state is not None:
+        model.load_state_dict(best_model_state)
+        print(f"restored best validation checkpoint from epoch {best_epoch}", flush=True)
     elapsed = elapsed_before_run + max(time.perf_counter() - started_at, 1e-9)
     save_checkpoint(
         args.checkpoint,
@@ -585,7 +632,9 @@ def main(argv: list[str] | None = None) -> int:
                     best_validation_loss if validation_loader is not None else None
                 ),
                 "best_epoch": best_epoch if validation_loader is not None else None,
+                "selected_epoch": selected_epoch,
                 "seed": args.seed,
+                "corpus_sha256": resume_config["corpus_sha256"],
                 "total_steps": total_steps,
                 "total_tokens": total_tokens,
                 "document_eos_version": 1 if document_eos_count >= 2 else 0,
