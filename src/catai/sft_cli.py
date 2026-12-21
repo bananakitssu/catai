@@ -772,6 +772,10 @@ def main(argv: list[str] | None = None) -> int:
                 stale_epochs += 1
                 if args.patience is not None and stale_epochs >= args.patience:
                     print(f"early stopping at epoch {epoch + 1}", flush=True)
+                    resume_batch = 0
+                    saved_epoch_indices = None
+                    resume_epoch_loss = 0.0
+                    resume_epoch_tokens = 0
                     save_recovery(epoch + 1, 0, [])
                     break
         resume_batch = 0
