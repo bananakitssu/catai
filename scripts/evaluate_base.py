@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Are its factual and technical claims correct?",
                     "Does it form grammatical, complete sentences?",
                 ],
-            }, indent=2, ensure_ascii=False) + "\\n",
+            }, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         print(f"Saved semantic-review report to {args.report}", flush=True)
