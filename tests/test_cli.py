@@ -150,3 +150,68 @@ def test_cli_rejects_an_underfunded_training_budget_before_training(tmp_path):
             "--device", "cpu",
         ])
     assert not checkpoint.exists()
+
+
+def test_base_training_restores_best_validation_epoch(tmp_path, monkeypatch):
+    import torch
+
+    import catai.cli as cli_module
+    from catai.checkpoint import load_checkpoint
+    from catai.model import CatAI
+    from catai.tokenizer import EOS_TOKEN
+
+    corpus = tmp_path / "documents.txt"
+    corpus.write_text(
+        (("A" * 40) + EOS_TOKEN + "\\n")
+        + (("B" * 40) + EOS_TOKEN + "\\n")
+        + (("C" * 40) + EOS_TOKEN + "\\n")
+        + (("D" * 40) + EOS_TOKEN + "\\n"),
+        encoding="utf-8",
+    )
+
+    training_steps = 0
+    best_epoch_weight = None
+    validation_losses = iter([0.5, 0.75])
+
+    def fake_train_step(model, optimizer, batch, **kwargs):
+        nonlocal training_steps
+        training_steps += 1
+        with torch.no_grad():
+            model.token_embedding.weight.fill_(float(training_steps))
+        return torch.tensor(1.0)
+
+    def fake_evaluate(model, loader, device="cpu"):
+        nonlocal best_epoch_weight
+        loss = next(validation_losses)
+        if best_epoch_weight is None:
+            best_epoch_weight = model.token_embedding.weight.detach().clone()
+        return loss
+
+    monkeypatch.setattr(cli_module, "train_step", fake_train_step)
+    monkeypatch.setattr(cli_module, "evaluate", fake_evaluate)
+
+    checkpoint = tmp_path / "base.pt"
+    assert main([
+        "--corpus", str(corpus),
+        "--checkpoint", str(checkpoint),
+        "--epochs", "2",
+        "--batch-size", "2",
+        "--sequence-length", "8",
+        "--d-model", "16",
+        "--heads", "2",
+        "--layers", "1",
+        "--validation-split", "0.25",
+        "--device", "cpu",
+    ]) == 0
+
+    tokenizer = __import__("catai.tokenizer", fromlist=["CharTokenizer"]).CharTokenizer.default()
+    restored = CatAI(
+        vocab_size=tokenizer.vocab_size,
+        max_seq_len=8,
+        d_model=16,
+        n_heads=2,
+        n_layers=1,
+    )
+    load_checkpoint(checkpoint, restored)
+    assert best_epoch_weight is not None
+    assert torch.equal(restored.token_embedding.weight, best_epoch_weight)
