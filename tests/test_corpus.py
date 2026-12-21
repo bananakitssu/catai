@@ -200,7 +200,7 @@ def test_load_tokens_finishes_the_current_document_when_budget_is_reached(tmp_pa
     first_document = "A" * 20
     path = tmp_path / "documents.txt"
     path.write_text(
-        first_document + EOS_TOKEN + "\\n" + ("B" * 30) + EOS_TOKEN,
+        first_document + EOS_TOKEN + "\n" + ("B" * 30) + EOS_TOKEN,
         encoding="utf-8",
     )
 
