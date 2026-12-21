@@ -345,20 +345,12 @@ jobs:
         run: |
           python - <<'PY'
           from catai.chat_dataset import load_chat_dataset
-          from catai.sft import ChatSupervisedDataset
-          from catai.tokenizer import CharTokenizer
 
           base_examples = load_chat_dataset("data/oasst_chat.jsonl")
           personality_examples = load_chat_dataset("data/instruction_chat.jsonl")
-          examples = base_examples + personality_examples
-          dataset = ChatSupervisedDataset(
-              examples,
-              CharTokenizer.default(),
-              sequence_length=1024,
-          )
           print(f"validated {len(base_examples):,} merged OpenAssistant examples")
           print(f"validated {len(personality_examples):,} personality examples")
-          print(f"preflight constructed {len(dataset):,} SFT examples")
+          print("SFT tokenization is validated after the trained checkpoint is available.")
           PY
 
       - name: Save OASST1 source cache
