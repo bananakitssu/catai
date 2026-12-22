@@ -19,6 +19,45 @@ def test_soda_dialogue_maps_two_speakers_to_user_and_assistant():
     ]
 
 
+def test_soda_sampling_uses_bounded_hugging_face_streaming(monkeypatch):
+    class FakeStream:
+        def __init__(self):
+            self.rows = [{"id": index} for index in range(8)]
+            self.shuffle_args = None
+
+        def shuffle(self, *, seed, buffer_size):
+            self.shuffle_args = (seed, buffer_size)
+            return self
+
+        def __iter__(self):
+            return iter(self.rows)
+
+    stream = FakeStream()
+    calls = {}
+
+    def fake_load_dataset(repository, *, split, streaming):
+        calls.update(repository=repository, split=split, streaming=streaming)
+        return stream
+
+    import sys
+    import types
+    monkeypatch.setitem(
+        sys.modules,
+        "datasets",
+        types.SimpleNamespace(load_dataset=fake_load_dataset),
+    )
+
+    rows = first_wave._sample_soda_rows(limit=3, seed=17)
+
+    assert rows == [{"id": 0}, {"id": 1}, {"id": 2}]
+    assert calls == {
+        "repository": "allenai/soda",
+        "split": "train",
+        "streaming": True,
+    }
+    assert stream.shuffle_args == (17, 1_000)
+
+
 def test_soda_rejects_misaligned_or_multi_party_dialogues():
     assert first_wave.convert_soda_row({
         "dialogue": ["Hi", "Hello"], "speakers": ["A"]

@@ -185,6 +185,39 @@ def convert_soda_row(row: dict[str, Any]) -> list[dict[str, str]] | None:
         turns, speaker_key="speaker", text_key="text"
     )
 
+def _sample_soda_rows(limit: int, seed: int) -> list[dict[str, Any]]:
+    """Sample SODA through its streaming Parquet export, bypassing the Viewer API.
+
+    The Dataset Viewer currently rejects SODA's large Parquet scan with HTTP 422.
+    Hugging Face Datasets can stream the repository's Parquet files directly, so
+    this path reads only a bounded shuffled window instead of scanning the corpus.
+    """
+    if limit < 1 or seed < 0:
+        raise ValueError("limit must be positive and seed must be non-negative")
+    try:
+        from datasets import load_dataset
+    except ImportError as exc:
+        raise RuntimeError(
+            "SODA streaming requires datasets; install CatAI with .[data]."
+        ) from exc
+
+    stream = load_dataset(
+        "allenai/soda",
+        split="train",
+        streaming=True,
+    )
+    # A bounded shuffle buffer gives a reproducible sample without traversing
+    # the full 1.19M-row corpus or relying on the unavailable Viewer endpoint.
+    stream = stream.shuffle(seed=seed, buffer_size=max(1_000, min(10_000, limit * 10)))
+    rows: list[dict[str, Any]] = []
+    for row in stream:
+        if isinstance(row, dict):
+            rows.append(row)
+        if len(rows) >= limit:
+            break
+    return rows
+
+
 
 def convert_everyday_conversations_row(row: dict[str, Any]) -> list[dict[str, str]] | None:
     messages = normalize_messages(row.get("messages"))
@@ -430,10 +463,13 @@ def prepare(
 
     for index, (source, spec) in enumerate(PAGE_SOURCES.items()):
         try:
-            rows = sample_viewer_rows(
-                spec["repository"], spec["config"], spec["split"],
-                max_examples_per_source, seed + index,
-            )
+            if source == "soda":
+                rows = _sample_soda_rows(max_examples_per_source, seed + index)
+            else:
+                rows = sample_viewer_rows(
+                    spec["repository"], spec["config"], spec["split"],
+                    max_examples_per_source, seed + index,
+                )
             converted: list[dict[str, Any]] = []
             for row_index, row in enumerate(rows):
                 messages = CONVERTERS[source](row)
