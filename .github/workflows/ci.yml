@@ -439,7 +439,7 @@ jobs:
 
   base_training2:
     if: github.event_name == 'workflow_dispatch' && inputs.training_mode == 'full'
-    needs: [test, base_training1]
+    needs: [test, base_training]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -469,7 +469,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery1
+          name: catai-base-recovery
           path: .
       - name: Resume base training (part 2 of 32)
         env:
@@ -591,7 +591,7 @@ jobs:
           path: catai-base-recovery.pt
           retention-days: 7
 
-  base_training32:
+  base_training4:
     if: github.event_name == 'workflow_dispatch' && inputs.training_mode == 'full'
     needs: [test, base_training3]
     runs-on: ubuntu-latest
@@ -670,7 +670,7 @@ jobs:
 
   base_training5:
     if: github.event_name == 'workflow_dispatch' && inputs.training_mode == 'full'
-    needs: [test, base_training32]
+    needs: [test, base_training4]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -1932,7 +1932,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery210
+          name: catai-base-recovery20
           path: .
       - name: Resume base training (part 21 of 32)
         env:
@@ -1973,7 +1973,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery21
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2009,7 +2009,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery221
+          name: catai-base-recovery21
           path: .
       - name: Resume base training (part 22 of 32)
         env:
@@ -2050,7 +2050,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery22
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2086,7 +2086,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery232
+          name: catai-base-recovery22
           path: .
       - name: Resume base training (part 23 of 32)
         env:
@@ -2127,7 +2127,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery23
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2163,7 +2163,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery243
+          name: catai-base-recovery23
           path: .
       - name: Resume base training (part 24 of 32)
         env:
@@ -2204,7 +2204,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery24
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2240,7 +2240,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery254
+          name: catai-base-recovery24
           path: .
       - name: Resume base training (part 25 of 32)
         env:
@@ -2281,7 +2281,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery25
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2317,7 +2317,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery265
+          name: catai-base-recovery25
           path: .
       - name: Resume base training (part 26 of 32)
         env:
@@ -2358,7 +2358,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery26
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2394,7 +2394,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery276
+          name: catai-base-recovery26
           path: .
       - name: Resume base training (part 27 of 32)
         env:
@@ -2435,7 +2435,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery27
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2471,7 +2471,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery287
+          name: catai-base-recovery27
           path: .
       - name: Resume base training (part 28 of 32)
         env:
@@ -2512,7 +2512,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery28
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2548,7 +2548,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery298
+          name: catai-base-recovery28
           path: .
       - name: Resume base training (part 29 of 32)
         env:
@@ -2589,7 +2589,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery29
           path: catai-base-recovery.pt
           retention-days: 7
 
@@ -2625,7 +2625,7 @@ jobs:
       - name: Download base training recovery checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: catai-base-recovery309
+          name: catai-base-recovery29
           path: .
       - name: Resume base training (part 30 of 32)
         env:
@@ -2666,7 +2666,7 @@ jobs:
       - name: Upload base training recovery checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: catai-base-recovery2
+          name: catai-base-recovery30
           path: catai-base-recovery.pt
           retention-days: 7
 
