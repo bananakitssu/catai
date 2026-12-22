@@ -20,12 +20,12 @@ def _base_training_blocks(workflow: str) -> list[tuple[str, str]]:
     return blocks
 
 
-def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
+def test_hosted_base_training_is_a_32_stage_recovery_chain() -> None:
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
     blocks = _base_training_blocks(workflow)
 
-    expected_names = [
-        "base_training", "base_training2", "base_training3", "base_training4"
+    expected_names = ["base_training"] + [
+        f"base_training{index}" for index in range(2, 33)
     ]
     assert [name for name, _ in blocks] == expected_names
 
@@ -52,8 +52,8 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
             )
             assert f"name: {previous_artifact}" in block
 
-        if index < 4:
-            assert "--max-batches-per-run-fraction 0.25" in block
+        if index < 32:
+            assert "--max-batches-per-run-fraction 0.03125" in block
             output_artifact = (
                 "catai-base-recovery"
                 if index == 1
@@ -65,8 +65,8 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
             assert "scripts/evaluate_base.py" in block
             assert "name: catai-base-checkpoint" in block
 
-    assert workflow.count("needs.base_training4.result == 'success'") == 2
-    assert workflow.count("needs: [test, base_training4,") == 2
+    assert workflow.count("needs.base_training32.result == 'success'") == 2
+    assert workflow.count("needs: [test, base_training32,") == 2
 
 def test_hosted_workflow_defaults_to_small_and_trains_on_approved_expansion() -> None:
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
