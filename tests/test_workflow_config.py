@@ -41,7 +41,7 @@ def test_hosted_base_training_is_a_four_stage_recovery_chain() -> None:
         assert "timeout-minutes: 360" in block
 
         if index == 1:
-            assert "needs: test" in block
+            assert "needs: [test, extra_sft_data, dataset_expansion]" in block
         else:
             previous_job = "base_training" if index == 2 else f"base_training{index - 1}"
             assert f"needs: [test, {previous_job}]" in block
