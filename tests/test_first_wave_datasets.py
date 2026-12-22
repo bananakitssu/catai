@@ -215,6 +215,14 @@ def test_prepare_writes_multiwoz_failure_details_before_raising(tmp_path, monkey
             "speakers": ["A", "B"],
         }],
     )
+    monkeypatch.setattr(
+        first_wave,
+        "_sample_soda_rows",
+        lambda limit, seed: [{
+            "dialogue": ["Hello.", "Hi there!"],
+            "speakers": ["A", "B"],
+        }],
+    )
 
     def fail_multiwoz(limit, seed):
         raise RuntimeError("pinned shard checksum mismatch")
@@ -303,6 +311,11 @@ def test_prepare_builds_all_six_sources_and_appends_to_existing_sft(tmp_path, mo
         return source_rows[repository]
 
     monkeypatch.setattr(first_wave, "sample_viewer_rows", fake_sample)
+    monkeypatch.setattr(
+        first_wave,
+        "_sample_soda_rows",
+        lambda limit, seed: source_rows["allenai/soda"],
+    )
     monkeypatch.setattr(
         first_wave,
         "_download_multiwoz_examples",
