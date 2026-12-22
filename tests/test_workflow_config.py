@@ -80,10 +80,10 @@ def test_training_dependency_jobs_are_preserved() -> None:
         "extra_sft_data",
     )
     for job in required_jobs:
-        assert re.search(rf"^  {job}:\\n", workflow, re.MULTILINE), job
+        assert re.search(rf"^  {job}:\n", workflow, re.MULTILINE), job
 
     first_stage = re.search(
-        r"^  base_training:\\n(?P<body>.*?)(?=^  [a-zA-Z0-9_]+:\\n|\\Z)",
+        r"^  base_training:\n(?P<body>.*?)(?=^  [a-zA-Z0-9_]+:\n|\\Z)",
         workflow,
         re.MULTILINE | re.DOTALL,
     )
