@@ -189,7 +189,7 @@ jobs:
 
   base_training:
     if: github.event_name == 'workflow_dispatch' && inputs.training_mode == 'full'
-    needs: test
+    needs: [test, extra_sft_data, dataset_expansion]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
