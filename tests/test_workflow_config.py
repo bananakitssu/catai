@@ -68,6 +68,29 @@ def test_hosted_base_training_is_a_32_stage_recovery_chain() -> None:
     assert workflow.count("needs.base_training32.result == 'success'") == 2
     assert workflow.count("needs: [test, base_training32,") == 2
 
+
+def test_training_dependency_jobs_are_preserved() -> None:
+    workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
+
+    required_jobs = (
+        "dataset_expansion",
+        "corpus_expansion",
+        "emotion_go_emotions",
+        "emotion_merge",
+        "extra_sft_data",
+    )
+    for job in required_jobs:
+        assert re.search(rf"^  {job}:\\n", workflow, re.MULTILINE), job
+
+    first_stage = re.search(
+        r"^  base_training:\\n(?P<body>.*?)(?=^  [a-zA-Z0-9_]+:\\n|\\Z)",
+        workflow,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert first_stage is not None
+    assert "needs: [test, extra_sft_data, dataset_expansion]" in first_stage.group("body")
+
+
 def test_hosted_workflow_defaults_to_small_and_trains_on_approved_expansion() -> None:
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
 
@@ -138,7 +161,7 @@ def test_hosted_workflow_supports_long_contexts_and_defaults_to_4096() -> None:
     assert 'SEQUENCE_LENGTH"] not in {"512", "1024", "2048", "3072", "4096"}' in workflow
 
     blocks = _base_training_blocks(workflow)
-    assert len(blocks) == 4
+    assert len(blocks) == 32
     for name, block in blocks:
         assert "2048|3072|4096) BASE_BATCH_SIZE=1 ;;" in block, name
         assert '--batch-size "$BASE_BATCH_SIZE"' in block
