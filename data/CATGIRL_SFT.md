@@ -10,7 +10,9 @@
 
 ## Current status
 
-The initial seed contains 31 reviewed conversation pairs (62 individual messages). This is a starting batch, not completion of the 15,000-pair target. Add examples in reviewed batches; do not inflate the count with randomized templates, paraphrase loops, or duplicate records.
+The first milestone contains **501 validated conversation pairs (1,002 individual messages)**. This is an intermediate checkpoint, not completion of the 15,000-pair target. Continue adding examples in reviewed batches; do not inflate the count with randomized templates, paraphrase loops, or duplicate records.
+
+The current file has been checked for valid JSONL, exactly one user and one assistant message per record, and exact duplicate conversation pairs.
 
 ## Content guidelines
 
