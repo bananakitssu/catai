@@ -1,0 +1,52 @@
+name: Recover cached corpus
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  recover-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Keep the complete original path set: Actions cache versions include paths.
+      - name: Restore original curated corpus cache
+        id: corpus-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/corpus.txt
+            data/corpus.txt.provenance.jsonl
+            data/corpus.txt.manifest.json
+          key: catai-corpus-curated-v7-${{ hashFiles('data/download_corpus.py') }}
+
+      - name: Verify restored corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ steps.corpus-cache.outputs.cache-hit }}" != "true" ]]; then
+            echo "The exact curated corpus cache was not restored; refusing to regenerate it." >&2
+            exit 1
+          fi
+          test -s data/corpus.txt
+          test -s data/corpus.txt.manifest.json
+          echo "Restored corpus:"
+          wc -c data/corpus.txt
+          ls -lh data/corpus.txt data/corpus.txt.manifest.json data/corpus.txt.provenance.jsonl
+
+      - name: Upload recovered corpus
+        uses: actions/upload-artifact@v4
+        with:
+          name: catai-corpus-recovery
+          path: |
+            data/corpus.txt
+            data/corpus.txt.provenance.jsonl
+            data/corpus.txt.manifest.json
+          if-no-files-found: error
+          retention-days: 7
