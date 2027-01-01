@@ -54,7 +54,7 @@ def classify_document(text: str) -> str | None:
         return "web_navigation"
 
     if text:
-        bad_controls = len(_CONTROL_CHARS.findall(text))
+        bad_controls = len(_CONTROL_CHARS.findall(text)) + text.count("\ufffd")
         if bad_controls / len(text) > 0.005:
             return "corrupted_text"
 
@@ -89,6 +89,8 @@ def filter_corpus(
         raise ValueError("output corpus must be different from the input corpus")
     if output_provenance.resolve() in resolved_inputs:
         raise ValueError("output provenance must be different from input files")
+    if output_path.resolve() == output_provenance.resolve():
+        raise ValueError("output corpus and output provenance must be different files")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_provenance.parent.mkdir(parents=True, exist_ok=True)
